@@ -6,6 +6,7 @@ import { isValidLang } from '@/lib/i18n';
 import { generatePageMetadata } from '@/lib/seo';
 import {
   COMPETITION_UI,
+  competitionFeeLabel,
   competitionRegisterPath,
   getCompetition,
 } from '@/lib/competitions';
@@ -63,7 +64,7 @@ export default function CompetitionPage({
           {ui.back}
         </Link>
         <header className="space-y-2">
-          <h1 className="font-heading text-3xl font-bold text-primary">
+          <h1 className="font-heading text-3xl font-bold text-primary text-balance">
             {competition.title[lang]}
           </h1>
           <p className="text-xs text-gray-500">{competition.dateDisclaimer[lang]}</p>
@@ -76,13 +77,15 @@ export default function CompetitionPage({
           >
             {ui.registerOnline}
           </Link>
-          <a
-            href={competition.downloadPath}
-            className="text-sm font-medium min-h-11 px-4 py-2 rounded-lg border border-gray-300 bg-white hover:border-orange text-primary text-center inline-flex items-center justify-center flex-1"
-            download
-          >
-            {ui.downloadForm}
-          </a>
+          {competition.downloadPath ? (
+            <a
+              href={competition.downloadPath}
+              className="text-sm font-medium min-h-11 px-4 py-2 rounded-lg border border-gray-300 bg-white hover:border-border-orange text-primary text-center inline-flex items-center justify-center flex-1"
+              download
+            >
+              {ui.downloadForm}
+            </a>
+          ) : null}
         </div>
 
         <div className="card text-sm space-y-2">
@@ -114,7 +117,7 @@ export default function CompetitionPage({
               <li key={item[lang].slice(0, 32)}>{item[lang]}</li>
             ))}
           </ul>
-          <p className="text-sm font-medium text-primary">{competition.fee[lang]}</p>
+          <p className="text-sm font-medium text-primary">{competitionFeeLabel(competition, lang)}</p>
           <p className="text-sm text-gray-700">{competition.chequePayee[lang]}</p>
         </Section>
 

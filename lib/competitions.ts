@@ -12,7 +12,6 @@ export interface Competition {
   individualAwards: LocalizedString;
   registerBy: string;
   rosterBy: string;
-  fee: LocalizedString;
   chequePayee: LocalizedString;
   howToEnter: LocalizedString[];
   format: LocalizedString;
@@ -24,10 +23,26 @@ export interface Competition {
   organizer: LocalizedString;
   organizerDate: string;
   dateDisclaimer: LocalizedString;
-  downloadPath: string;
+  downloadPath?: string;
+  fee: LocalizedString | null;
+  rosterMin?: number;
+  rosterMax?: number;
+  capacity?: number;
+  entryProfile?: 'bank' | 'open';
+}
+
+export const FEE_TBD: LocalizedString = {
+  'zh-hk': '報名費稍後公佈',
+  'zh-cn': '报名费稍后公布',
+  en: 'Entry fee to be announced',
+};
+
+export function competitionFeeLabel(competition: Competition, lang: Lang): string {
+  return competition.fee?.[lang] ?? FEE_TBD[lang];
 }
 
 const YINYUAN_SLUG = 'yinyuan-cup-2027';
+const BNC016_SLUG = '3x3-charity-2026';
 
 export const COMPETITIONS: Competition[] = [
   {
@@ -190,6 +205,153 @@ export const COMPETITIONS: Competition[] = [
       en: 'Some dates are subject to final confirmation by the organiser.',
     },
     downloadPath: '/downloads/yinyuan-cup-2027-entry-form.docx',
+  },
+  {
+    slug: BNC016_SLUG,
+    title: {
+      'zh-hk': 'BNC X 鬥波 X 慈善 3x3 籃球賽 2026',
+      'zh-cn': 'BNC X 斗波 X 慈善 3x3 篮球赛 2026',
+      en: 'BNC × Dou Bo × Charity 3×3 Basketball 2026',
+    },
+    shortTitle: {
+      'zh-hk': '慈善 3x3 2026',
+      'zh-cn': '慈善 3x3 2026',
+      en: 'Charity 3×3 2026',
+    },
+    dateRange: {
+      'zh-hk': '2026 年 12 月至 2027 年 1 月',
+      'zh-cn': '2026 年 12 月至 2027 年 1 月',
+      en: 'December 2026 – January 2027',
+    },
+    schedule: {
+      'zh-hk':
+        '2026-12-01（二）、12-08（二）21:00–23:00 深水埗北河街（小組賽）；2027-01-05（二）21:00–23:00 觀塘瑞和街（八強至總決賽）。2026-12-15、12-29：BNC 鬥波王個人賽之夜（另行公佈）。',
+      'zh-cn':
+        '2026-12-01（二）、12-08（二）21:00–23:00 深水埗北河街（小组赛）；2027-01-05（二）21:00–23:00 观塘瑞和街（八强至总决赛）。2026-12-15、12-29：BNC 斗波王个人赛之夜（另行公布）。',
+      en:
+        'Tue 1 & 8 Dec 2026, 9:00–11:00 pm — Sham Shui Po Pei Ho Street (group stage); Tue 5 Jan 2027, 9:00–11:00 pm — Kwun Tong Shui Wo Street (quarter-finals to final). 15 & 29 Dec: BNC Dou Bo King individual nights (details TBA).',
+    },
+    venue: {
+      'zh-hk': '深水埗北河街體育館（小組賽）；觀塘瑞和街體育館（淘汰賽及總決賽）',
+      'zh-cn': '深水埗北河街体育馆（小组赛）；观塘瑞和街体育馆（淘汰赛及总决赛）',
+      en: 'Sham Shui Po Pei Ho Street Sports Centre (groups); Kwun Tong Shui Wo Street Sports Centre (knockout & final)',
+    },
+    category: {
+      'zh-hk': '公開組',
+      'zh-cn': '公开组',
+      en: 'Open division',
+    },
+    prizes: {
+      'zh-hk': '公開組設冠軍、亞軍、季軍獎盃及獎牌。',
+      'zh-cn': '公开组设冠军、亚军、季军奖杯及奖牌。',
+      en: 'Open division: trophies and medals for 1st, 2nd and 3rd.',
+    },
+    individualAwards: {
+      'zh-hk': 'BNC 鬥波王個人排名賽之詳情及個人獎項另行公佈。',
+      'zh-cn': 'BNC 斗波王个人排名赛之详情及个人奖项另行公布。',
+      en: 'BNC Dou Bo King individual ranking details and awards to be announced separately.',
+    },
+    registerBy: '2026-11-27',
+    rosterBy: '2026-11-27',
+    fee: null,
+    chequePayee: {
+      'zh-hk': '繳費安排稍後公佈。',
+      'zh-cn': '缴费安排稍后公布。',
+      en: 'Payment instructions to be announced.',
+    },
+    howToEnter: [
+      {
+        'zh-hk':
+          '請於本網站「網上球隊報名」提交；每隊名單 4 至 6 人。2026-11-27 23:59（香港時間）截止，額滿 16 隊即止，餘數列入後備。2026-11-28 於 Instagram 直播抽籤分組。若報名不足 12 隊，主辦保留取消賽事及全數退費之權利。',
+        'zh-cn':
+          '请于本网站「网上球队报名」提交；每队名单 4 至 6 人。2026-11-27 23:59（香港时间）截止，额满 16 队即止，余数列入后备。2026-11-28 于 Instagram 直播抽签分组。若报名不足 12 队，主办保留取消赛事及全数退费之权利。',
+        en:
+          'Register online on this site; rosters of 4–6 players. Closes 27 Nov 2026, 11:59 pm HKT or when 16 teams are filled (additional teams go on the reserve list). Group draw live on Instagram on 28 Nov. If fewer than 12 teams register, the organiser may cancel and refund all fees.',
+      },
+      {
+        'zh-hk': '每隊報名費撥捐 HK$200 予慈善機構（機構稍後公佈）。',
+        'zh-cn': '每队报名费拨捐 HK$200 予慈善机构（机构稍后公布）。',
+        en: 'HK$200 of each team entry fee is donated to a charity (organisation to be announced).',
+      },
+      {
+        'zh-hk':
+          '2025-26 及 2026-27 年度甲一、甲二註冊球員不可參加。所填資料必須屬實；虛報者將被取消資格。',
+        'zh-cn':
+          '2025-26 及 2026-27 年度甲一、甲二注册球员不可参加。所填资料必须属实；虚报者将被取消资格。',
+        en:
+          'Players registered in Hong Kong Division 1 or 2 for 2025-26 or 2026-27 are not eligible. All information must be true; false entries may be disqualified.',
+      },
+    ],
+    format: {
+      'zh-hk':
+        '採用 FIBA 3x3 規則。公開組 16 隊分 4 組，每組 4 隊；每隊保證小組賽 3 場，以積分及對賽成績決定每組名次。',
+      'zh-cn':
+        '采用 FIBA 3x3 规则。公开组 16 队分 4 组，每组 4 队；每队保证小组赛 3 场，以积分及对赛成绩决定每组名次。',
+      en:
+        'FIBA 3×3 rules. Sixteen open teams in four groups of four; each team plays three group games; group standings follow FIBA 3×3 tie-break rules.',
+    },
+    tieBreak: {
+      'zh-hk': '積分及排名依 FIBA 3x3 最新賽例；本頁未列明者以 FIBA 3x3 官方規則為準。',
+      'zh-cn': '积分及排名依 FIBA 3x3 最新赛例；本页未列明者以 FIBA 3x3 官方规则为准。',
+      en: 'Standings and tie-breaks follow current FIBA 3×3 rules where not stated here.',
+    },
+    advancement: {
+      'zh-hk':
+        '小組賽後每組首 2 名晉級八強；八強、四強、季軍戰及決賽採單淘汰制，直至產生冠軍。',
+      'zh-cn':
+        '小组赛后每组首 2 名晋级八强；八强、四强、季军战及决赛采单淘汰赛制，直至产生冠军。',
+      en:
+        'Top two in each group advance to the quarter-finals; quarter-finals, semi-finals, third-place game and final are single elimination.',
+    },
+    notices: [
+      {
+        'zh-hk': '每隊須登記 4 至 6 名球員，另可加領隊及教練各 1 名。',
+        'zh-cn': '每队须登记 4 至 6 名球员，另可加领队及教练各 1 名。',
+        en: 'Each team lists 4–6 players, plus optional team manager and coach.',
+      },
+      {
+        'zh-hk': '比賽每晚 21:00–23:00；兩個半場同時進行，每節 15 分鐘時段。',
+        'zh-cn': '比赛每晚 21:00–23:00；两个半场同时进行，每节 15 分钟时段。',
+        en: 'Games run 9:00–11:00 pm; two half-courts in use with 15-minute slots.',
+      },
+      {
+        'zh-hk': '參賽者須確保身體狀況適合劇烈運動；建議自行購買相關保險。現場不設急救人員，主辦不負財物遺失責任。',
+        'zh-cn': '参赛者须确保身体状况适合剧烈运动；建议自行购买相关保险。现场不设急救人员，主办不负财物遗失责任。',
+        en: 'Players must be fit for strenuous sport and are advised to carry insurance. No on-site first aid; the organiser is not liable for lost property.',
+      },
+      {
+        'zh-hk': '惡劣天氣安排以康文署及主辦最後公布為準。',
+        'zh-cn': '恶劣天气安排以康文署及主办最后公布为准。',
+        en: 'Bad-weather arrangements follow LCSD and organiser announcements.',
+      },
+      {
+        'zh-hk': '報名所收集的個人資料只用於本賽事行政、核實資格及聯絡。',
+        'zh-cn': '报名所收集的个人资料只用于本赛事行政、核实资格及联络。',
+        en: 'Personal data is used only to run the event, verify eligibility and contact teams.',
+      },
+      {
+        'zh-hk': '主辦單位對本賽例有最終解釋權；賽程如有調整將於網站公布。',
+        'zh-cn': '主办单位对本赛例有最终解释权；赛程如有调整将于网站公布。',
+        en: 'The organiser has final say on these rules; schedule changes will be posted on this site.',
+      },
+    ],
+    contactPhone: '+852 5240 0678',
+    contactEmail: 'bncsportshkg@gmail.com',
+    organizer: {
+      'zh-hk': 'BNC League（JERE ADVISORY LIMITED）',
+      'zh-cn': 'BNC League（JERE ADVISORY LIMITED）',
+      en: 'BNC League (JERE ADVISORY LIMITED)',
+    },
+    organizerDate: '2026-11-22',
+    dateDisclaimer: {
+      'zh-hk': '2026-12-15、12-29 之 BNC 鬥波王個人賽詳情另行公佈。',
+      'zh-cn': '2026-12-15、12-29 之 BNC 斗波王个人赛详情另行公布。',
+      en: 'BNC Dou Bo King nights on 15 & 29 Dec — details to be announced.',
+    },
+    rosterMin: 4,
+    rosterMax: 6,
+    capacity: 16,
+    entryProfile: 'open',
   },
 ];
 
