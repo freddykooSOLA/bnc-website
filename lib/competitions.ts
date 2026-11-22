@@ -360,7 +360,10 @@ export function getCompetition(slug: string): Competition | undefined {
 }
 
 export function listFeaturedCompetitions(): Competition[] {
-  return COMPETITIONS;
+  const order = [BNC016_SLUG, YINYUAN_SLUG];
+  return [...COMPETITIONS].sort(
+    (a, b) => order.indexOf(a.slug) - order.indexOf(b.slug) || a.slug.localeCompare(b.slug)
+  );
 }
 
 export function competitionRegisterPath(slug: string, lang: Lang): string {

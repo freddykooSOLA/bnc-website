@@ -1,5 +1,4 @@
 import type { Competition } from '@/lib/competitions';
-import { competitionFeeLabel } from '@/lib/competitions';
 import { databaseEnabled, prisma } from '@/lib/prisma';
 
 export async function countCompetitionSubmittedEntries(competitionSlug: string): Promise<number> {
