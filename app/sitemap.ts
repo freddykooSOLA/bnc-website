@@ -4,6 +4,7 @@ import { listPublicEvents, SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
 import { SHOP_CATEGORIES, SHOP_PRODUCTS } from '@/lib/shop-catalog';
 import { getConfig } from '@/lib/config';
 import { getCachedSeasonData } from '@/lib/scorelab-cache';
+import { listFeaturedCompetitions } from '@/lib/competitions';
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://bncleague.com';
 
@@ -26,6 +27,11 @@ const STATIC_PAGES = [
     : []),
   ...listPublicEvents().map((event) => `/events/${event.slug}`),
   ...(listPublicEvents().length ? ['/events'] : []),
+  '/competitions',
+  ...listFeaturedCompetitions().flatMap((c) => [
+    `/competitions/${c.slug}`,
+    `/competitions/${c.slug}/register`,
+  ]),
 ];
 
 async function scorelabDynamicPaths(): Promise<string[]> {
