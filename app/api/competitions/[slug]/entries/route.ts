@@ -42,17 +42,25 @@ export async function POST(
     return NextResponse.json({ error: 'invalid_json' }, { status: 400 });
   }
 
-  const parsed = validateTeamEntryInput(body);
+  const rosterMin = competition.rosterMin ?? 5;
+  const rosterMax = competition.rosterMax ?? 20;
+  const parsed = validateTeamEntryInput(body, { min: rosterMin, max: rosterMax });
   if (!parsed.ok) {
     return NextResponse.json({ error: 'validation', fields: parsed.errors }, { status: 400 });
   }
 
-  if (parsed.value.division !== competition.category['zh-hk'] && parsed.value.division !== '男子组' && parsed.value.division !== '男子組') {
+  const divisionOk =
+    parsed.value.division === competition.category['zh-hk'] ||
+    parsed.value.division === competition.category['zh-cn'] ||
+    parsed.value.division === competition.category.en ||
+    parsed.value.division === '男子组' ||
+    parsed.value.division === '男子組';
+  if (!divisionOk) {
     return NextResponse.json({ error: 'validation', fields: { division: 'invalid' } }, { status: 400 });
   }
 
   try {
-    const { ref } = await submitTeamEntry({
+    const { ref, waitlist } = await submitTeamEntry({
       slug: params.slug,
       memberId,
       input: parsed.value,
@@ -60,6 +68,7 @@ export async function POST(
     const meta = getCompetition(params.slug);
     return NextResponse.json({
       ref,
+      waitlist,
       paymentNote: meta?.chequePayee['zh-hk'] ?? meta?.chequePayee.en ?? '',
     });
   } catch {

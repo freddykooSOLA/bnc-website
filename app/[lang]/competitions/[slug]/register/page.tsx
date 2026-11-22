@@ -6,6 +6,10 @@ import SignInGate from '@/components/SignInGate';
 import TeamEntryRegisterForm from '@/components/TeamEntryRegisterForm';
 import { getConfig } from '@/lib/config';
 import { competitionEntriesEnabled } from '@/lib/competition-db';
+import {
+  competitionIsAtCapacity,
+  countCompetitionSubmittedEntries,
+} from '@/lib/competition-registration';
 import { COMPETITION_UI, getCompetition } from '@/lib/competitions';
 import { isValidLang } from '@/lib/i18n';
 import { generatePageMetadata } from '@/lib/seo';
@@ -53,6 +57,8 @@ export default async function CompetitionRegisterPage({
   const ui = COMPETITION_UI[lang];
   const session = await auth();
   const offline = !competitionEntriesEnabled();
+  const submittedCount = await countCompetitionSubmittedEntries(competition.slug);
+  const capacityFull = competitionIsAtCapacity(competition, submittedCount);
 
   return (
     <div className="bg-light-bg">
@@ -80,6 +86,7 @@ export default async function CompetitionRegisterPage({
             slug={competition.slug}
             competition={competition}
             offline={offline}
+            capacityFull={capacityFull}
           />
         )}
       </div>

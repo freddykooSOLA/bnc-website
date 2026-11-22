@@ -28,7 +28,12 @@ export interface TeamEntryInput {
 
 export type EntryFieldErrors = Record<string, string>;
 
-export function validateTeamEntryInput(body: unknown): {
+export type RosterLimits = { min: number; max: number };
+
+export function validateTeamEntryInput(
+  body: unknown,
+  rosterLimits: RosterLimits = { min: 5, max: 20 }
+): {
   ok: true;
   value: TeamEntryInput;
 } | {
@@ -111,7 +116,7 @@ export function validateTeamEntryInput(body: unknown): {
 
   value.players = players;
 
-  if (players.length < 5 || players.length > 20) {
+  if (players.length < rosterLimits.min || players.length > rosterLimits.max) {
     errors.players = 'count';
   }
 

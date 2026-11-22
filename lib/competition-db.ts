@@ -1,4 +1,4 @@
-import { getCompetition } from '@/lib/competitions';
+import { competitionFeeLabel, getCompetition } from '@/lib/competitions';
 import type { TeamEntryInput } from '@/lib/competition-entry-validation';
 import { databaseEnabled, prisma } from '@/lib/prisma';
 import { MemberRoleType } from '@prisma/client';
@@ -7,6 +7,7 @@ export async function ensureCompetitionRow(slug: string) {
   const meta = getCompetition(slug);
   if (!meta) return null;
 
+  const feeNote = competitionFeeLabel(meta, 'zh-hk');
   return prisma.competition.upsert({
     where: { slug },
     create: {
@@ -15,14 +16,20 @@ export async function ensureCompetitionRow(slug: string) {
       category: meta.category['zh-hk'],
       registerBy: new Date(`${meta.registerBy}T23:59:59+08:00`),
       rosterBy: new Date(`${meta.rosterBy}T23:59:59+08:00`),
-      feeNote: meta.fee['zh-hk'],
+      feeNote,
+      rosterMin: meta.rosterMin ?? null,
+      rosterMax: meta.rosterMax ?? null,
+      capacity: meta.capacity ?? null,
     },
     update: {
       title: meta.title['zh-hk'],
       category: meta.category['zh-hk'],
       registerBy: new Date(`${meta.registerBy}T23:59:59+08:00`),
       rosterBy: new Date(`${meta.rosterBy}T23:59:59+08:00`),
-      feeNote: meta.fee['zh-hk'],
+      feeNote,
+      rosterMin: meta.rosterMin ?? null,
+      rosterMax: meta.rosterMax ?? null,
+      capacity: meta.capacity ?? null,
     },
   });
 }
@@ -31,7 +38,7 @@ export async function submitTeamEntry(opts: {
   slug: string;
   memberId: string;
   input: TeamEntryInput;
-}): Promise<{ ref: string }> {
+}): Promise<{ ref: string; waitlist: boolean }> {
   const competition = await ensureCompetitionRow(opts.slug);
   if (!competition) {
     throw new Error('competition_not_found');
@@ -63,6 +70,13 @@ export async function submitTeamEntry(opts: {
       })),
     });
 
+    const submittedCount = await tx.teamEntry.count({
+      where: { competitionId: competition.id, status: 'submitted' },
+    });
+    const atCapacity =
+      competition.capacity != null &&
+      competition.capacity > 0 &&
+      submittedCount >= competition.capacity;
     const entry = await tx.teamEntry.create({
       data: {
         competitionId: competition.id,
@@ -76,7 +90,7 @@ export async function submitTeamEntry(opts: {
         declarationAccepted: new Date(),
         declarationBank: opts.input.declarationBank,
         declarationSigned: opts.input.declarationSigned,
-        status: 'submitted',
+        status: atCapacity ? 'waitlist' : 'submitted',
       },
     });
 
@@ -88,7 +102,7 @@ export async function submitTeamEntry(opts: {
       update: {},
     });
 
-    return { ref: entry.ref };
+    return { ref: entry.ref, waitlist: atCapacity };
   });
 
   return result;

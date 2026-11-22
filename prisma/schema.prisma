@@ -108,6 +108,9 @@ model Competition {
   registerBy DateTime
   rosterBy   DateTime
   feeNote    String
+  rosterMin  Int?
+  rosterMax  Int?
+  capacity   Int?
   createdAt  DateTime @default(now())
 
   entries TeamEntry[]

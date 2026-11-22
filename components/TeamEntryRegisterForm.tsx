@@ -4,6 +4,30 @@ import { useMemo, useState } from 'react';
 import type { Lang } from '@/types';
 import type { Competition } from '@/lib/competitions';
 
+const DECLARATIONS_OPEN: Record<Lang, string[]> = {
+  'zh-hk': [
+    '本隊確認所有隊員均非 2025-26 或 2026-27 年度甲一、甲二註冊球員。',
+    '本隊確認報名資料屬實並符合參加資格；虛報或棄權不獲退費。',
+    '本隊願意服從大會抽籤結果。',
+    '本隊願遵守 FIBA 3x3 及大會規則，並於出賽前提交證件正本供核對。',
+    '本隊所有隊員健康及體能良好，適宜參加活動；主辦機構不負疏忽傷亡責任。',
+  ],
+  'zh-cn': [
+    '本队确认所有队员均非 2025-26 或 2026-27 年度甲一、甲二注册球员。',
+    '本队确认报名资料属实并符合参加资格；虚报或弃权不获退费。',
+    '本队愿意服从大会抽签结果。',
+    '本队愿遵守 FIBA 3x3 及大会规则，并于出赛前提交证件正本供核对。',
+    '本队所有队员健康及体能良好，适宜参加活动；主办机构不负疏忽伤亡责任。',
+  ],
+  en: [
+    'No player is registered in HK Div 1 or 2 for 2025-26 or 2026-27.',
+    'All information is true and meets eligibility; false entries forfeit fees.',
+    'We accept the draw results.',
+    'We accept FIBA 3×3 and event rules and will present ID at check-in.',
+    'Players are fit to participate; the organiser is not liable for negligence or injury.',
+  ],
+};
+
 const DECLARATIONS: Record<Lang, string[]> = {
   'zh-hk': [
     '本隊確認所有隊員均屬本銀行職員。',
@@ -57,6 +81,9 @@ const UI: Record<Lang, Record<string, string>> = {
     offline: '網上報名暫未開放，請下載表格電郵 superlearninghkltd@gmail.com',
     closed: '報名已截止。',
     duplicate: '您已為此比賽提交過球隊報名。',
+    teamName: '隊伍名稱',
+    capacityFull: '已額滿，可登記後備。',
+    waitlistOk: '你已成功登記後備，參考編號如下。',
   },
   'zh-cn': {
     bank: '银行',
@@ -86,6 +113,9 @@ const UI: Record<Lang, Record<string, string>> = {
     offline: '网上报名暂未开放，请下载表格电邮 superlearninghkltd@gmail.com',
     closed: '报名已截止。',
     duplicate: '您已为此比赛提交过球队报名。',
+    teamName: '队伍名称',
+    capacityFull: '已额满，可登记后备。',
+    waitlistOk: '你已成功登记后备，参考编号如下。',
   },
   en: {
     bank: 'Bank',
@@ -115,6 +145,9 @@ const UI: Record<Lang, Record<string, string>> = {
     offline: 'Online registration is not open yet. Email superlearninghkltd@gmail.com with the downloaded form.',
     closed: 'Registration has closed.',
     duplicate: 'You have already submitted a team entry for this competition.',
+    teamName: 'Team name',
+    capacityFull: 'Division full — you may join the reserve list.',
+    waitlistOk: 'You are on the reserve list. Reference:',
   },
 };
 
@@ -143,19 +176,34 @@ export default function TeamEntryRegisterForm({
   slug,
   competition,
   offline,
+  capacityFull = false,
 }: {
   lang: Lang;
   slug: string;
   competition: Competition;
   offline: boolean;
+  capacityFull?: boolean;
 }) {
+  const open = competition.entryProfile === 'open';
+  const rosterMin = competition.rosterMin ?? 5;
+  const rosterMax = competition.rosterMax ?? 20;
   const ui = UI[lang];
-  const declLines = DECLARATIONS[lang];
-  const [players, setPlayers] = useState<PlayerDraft[]>(() => emptyPlayers(5));
+  const declLines = open ? DECLARATIONS_OPEN[lang] : DECLARATIONS[lang];
+  const bankLabel = open ? ui.teamName : ui.bank;
+  const playersLabel = open
+    ? {
+        'zh-hk': `球員名單（${rosterMin}–${rosterMax} 人，編號 1 為隊長）`,
+        'zh-cn': `球员名单（${rosterMin}–${rosterMax} 人，编号 1 为队长）`,
+        en: `Roster (${rosterMin}–${rosterMax} players; #1 is captain)`,
+      }[lang]
+    : ui.players;
+  const [players, setPlayers] = useState<PlayerDraft[]>(() => emptyPlayers(rosterMin));
   const [declarations, setDeclarations] = useState<boolean[]>([false, false, false, false, false]);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
-  const [result, setResult] = useState<{ ref: string; paymentNote: string } | null>(null);
+  const [result, setResult] = useState<{ ref: string; paymentNote: string; waitlist: boolean } | null>(
+    null
+  );
   const [form, setForm] = useState({
     division: competition.category[lang],
     bank: '',
@@ -184,7 +232,7 @@ export default function TeamEntryRegisterForm({
   };
 
   const addPlayer = () => {
-    if (players.length >= 20) return;
+    if (players.length >= rosterMax) return;
     setPlayers((prev) => [
       ...prev,
       {
@@ -224,6 +272,7 @@ export default function TeamEntryRegisterForm({
   if (result) {
     return (
       <div className="card space-y-3 text-sm">
+        {result.waitlist ? <p className="text-primary font-medium">{ui.waitlistOk}</p> : null}
         <p className="font-medium text-primary">
           {ui.successRef}：{result.ref}
         </p>
@@ -247,6 +296,7 @@ export default function TeamEntryRegisterForm({
       const data = (await res.json()) as {
         ref?: string;
         paymentNote?: string;
+        waitlist?: boolean;
         fields?: Record<string, string>;
         error?: string;
       };
@@ -264,7 +314,11 @@ export default function TeamEntryRegisterForm({
         return;
       }
       if (data.ref) {
-        setResult({ ref: data.ref, paymentNote: data.paymentNote || competition.chequePayee[lang] });
+        setResult({
+          ref: data.ref,
+          paymentNote: data.paymentNote || competition.chequePayee[lang],
+          waitlist: Boolean(data.waitlist),
+        });
       }
     } catch {
       setFieldErrors({ form: ui.validation });
@@ -275,11 +329,16 @@ export default function TeamEntryRegisterForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
+      {capacityFull ? (
+        <p className="card text-sm text-primary font-medium" role="status">
+          {ui.capacityFull}
+        </p>
+      ) : null}
       {fieldErrors.form ? <p className="text-sm text-red-600">{fieldErrors.form}</p> : null}
       <input type="hidden" name="division" value={form.division} />
 
       <div className="grid sm:grid-cols-2 gap-4">
-        <Field label={ui.bank} error={fieldErrors.bank}>
+        <Field label={bankLabel} error={fieldErrors.bank}>
           <input className={`input-field w-full ${errorClass('bank')}`} value={form.bank} onChange={(e) => updateForm('bank', e.target.value)} required />
         </Field>
         <Field label={competition.category[lang]}>
@@ -315,7 +374,7 @@ export default function TeamEntryRegisterForm({
       </div>
 
       <section className="space-y-3">
-        <h2 className="font-heading text-lg font-bold text-primary">{ui.players}</h2>
+        <h2 className="font-heading text-lg font-bold text-primary">{playersLabel}</h2>
         {fieldErrors.players ? <p className="text-sm text-red-600">{ui.validation}</p> : null}
         {players.map((p, index) => (
           <div key={p.number} className="card grid sm:grid-cols-2 gap-3 text-sm">
@@ -337,7 +396,7 @@ export default function TeamEntryRegisterForm({
             </Field>
           </div>
         ))}
-        {players.length < 20 ? (
+        {players.length < rosterMax ? (
           <button type="button" className="text-sm text-orange" onClick={addPlayer}>
             + {ui.addPlayer}
           </button>
