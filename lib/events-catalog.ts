@@ -235,6 +235,90 @@ export const LEAGUE_EVENTS: LeagueEvent[] = [
       en: 'HK$50 per person (FPS or Alipay)',
     },
   },
+  {
+    slug: 'peikang-run-2026-12-13',
+    published: true,
+    collectPayment: true,
+    title: {
+      'zh-hk': '培康物理治療特約 — 籃球波聚',
+      'zh-cn': '培康物理治疗特约 — 篮球波聚',
+      'en': 'Rehab Motion presents — basketball run',
+    },
+    summary: {
+      'zh-hk': '13/12（日）13:00–15:00，觀塘瑞和街體育館。名額 20 人。原價 HK$70，會員價 HK$35。先登入帳戶再報名。',
+      'zh-cn': '13/12（日）13:00–15:00，观塘瑞和街体育馆。名额 20 人。原价 HK$70，会员价 HK$35。先登录账户再报名。',
+      'en': 'Sun 13 Dec, 1:00–3:00 pm, Kwun Tong Shui Wo Street Sports Centre. 20 spots. HK$70, or HK$35 for members. Sign in, then register.',
+    },
+    startsAt: '2026-12-13T13:00:00+08:00',
+    registerBy: '2026-12-13T12:30:00+08:00',
+    capacity: 20,
+    location: {
+      'zh-hk': '觀塘瑞和街體育館',
+      'zh-cn': '观塘瑞和街体育馆',
+      'en': 'Kwun Tong Shui Wo Street Sports Centre',
+    },
+    feeNote: {
+      'zh-hk': '原價 HK$70／位，會員價 HK$35／位（名額 20）',
+      'zh-cn': '原价 HK$70／位，会员价 HK$35／位（名额 20）',
+      'en': 'HK$70 per person, HK$35 for members (20 spots)',
+    },
+  },
+  {
+    slug: 'peikang-run-2026-12-15',
+    published: true,
+    collectPayment: true,
+    title: {
+      'zh-hk': '培康物理治療特約 — 籃球波聚',
+      'zh-cn': '培康物理治疗特约 — 篮球波聚',
+      'en': 'Rehab Motion presents — basketball run',
+    },
+    summary: {
+      'zh-hk': '15/12（二）21:00–23:00，深水埗北河街體育館 B 場。名額 20 人。原價 HK$70，會員價 HK$35。',
+      'zh-cn': '15/12（二）21:00–23:00，深水埗北河街体育馆 B 场。名额 20 人。原价 HK$70，会员价 HK$35。',
+      'en': 'Tue 15 Dec, 9:00–11:00 pm, Pei Ho Street Sports Centre Court B. 20 spots. HK$70, or HK$35 for members.',
+    },
+    startsAt: '2026-12-15T21:00:00+08:00',
+    registerBy: '2026-12-15T20:30:00+08:00',
+    capacity: 20,
+    location: {
+      'zh-hk': '深水埗北河街體育館 B 場',
+      'zh-cn': '深水埗北河街体育馆 B 场',
+      'en': 'Sham Shui Po Pei Ho Street Sports Centre — Court B',
+    },
+    feeNote: {
+      'zh-hk': '原價 HK$70／位，會員價 HK$35／位（名額 20）',
+      'zh-cn': '原价 HK$70／位，会员价 HK$35／位（名额 20）',
+      'en': 'HK$70 per person, HK$35 for members (20 spots)',
+    },
+  },
+  {
+    slug: 'peikang-run-2026-12-29',
+    published: true,
+    collectPayment: true,
+    title: {
+      'zh-hk': '培康物理治療特約 — 籃球波聚',
+      'zh-cn': '培康物理治疗特约 — 篮球波聚',
+      'en': 'Rehab Motion presents — basketball run',
+    },
+    summary: {
+      'zh-hk': '29/12（二）21:00–23:00，深水埗北河街體育館 B 場。名額 20 人。原價 HK$70，會員價 HK$35。',
+      'zh-cn': '29/12（二）21:00–23:00，深水埗北河街体育馆 B 场。名额 20 人。原价 HK$70，会员价 HK$35。',
+      'en': 'Tue 29 Dec, 9:00–11:00 pm, Pei Ho Street Sports Centre Court B. 20 spots. HK$70, or HK$35 for members.',
+    },
+    startsAt: '2026-12-29T21:00:00+08:00',
+    registerBy: '2026-12-29T20:30:00+08:00',
+    capacity: 20,
+    location: {
+      'zh-hk': '深水埗北河街體育館 B 場',
+      'zh-cn': '深水埗北河街体育馆 B 场',
+      'en': 'Sham Shui Po Pei Ho Street Sports Centre — Court B',
+    },
+    feeNote: {
+      'zh-hk': '原價 HK$70／位，會員價 HK$35／位（名額 20）',
+      'zh-cn': '原价 HK$70／位，会员价 HK$35／位（名额 20）',
+      'en': 'HK$70 per person, HK$35 for members (20 spots)',
+    },
+  },
 ];
 
 export function getEvent(slug: string) {
