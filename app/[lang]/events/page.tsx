@@ -5,13 +5,12 @@ import { getConfig } from '@/lib/config';
 import { isValidLang } from '@/lib/i18n';
 import { generatePageMetadata } from '@/lib/seo';
 import { SECTION_COPY } from '@/lib/section-copy';
-import { isRegistrationOpen } from '@/lib/events-catalog';
-import { listPublicEvents } from '@/lib/public-catalog';
-import { eventCapacityLabel } from '@/lib/event-capacity-label';
-import { countRegistrationsForEvent } from '@/lib/ledger';
+import { EVENT_SHEET_COPY } from '@/lib/event-sheet-copy';
+import { upcomingPublishedEvents, pastPublishedEvents, eventSlipClock } from '@/lib/home-events';
 import type { Lang } from '@/types';
 import CompetitionPromoCard from '@/components/CompetitionPromoCard';
 import { listFeaturedCompetitions } from '@/lib/competitions';
+import EventSessionCard from '@/components/EventSessionCard';
 
 export async function generateMetadata({ params }: { params: { lang: string } }): Promise<Metadata> {
   if (!isValidLang(params.lang)) return {};
@@ -32,36 +31,53 @@ export default async function EventsPage({ params }: { params: { lang: string } 
   if (!isValidLang(params.lang)) notFound();
   const lang: Lang = params.lang;
   const copy = SECTION_COPY[lang];
-  const events = listPublicEvents();
-  const registrationCounts = await Promise.all(
-    events.map((event) => countRegistrationsForEvent(event.slug))
-  );
+  const sheet = EVENT_SHEET_COPY[lang];
+  const upcoming = upcomingPublishedEvents();
+  const past = pastPublishedEvents();
 
   return (
-    <div className="bg-light-bg">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <h1 className="font-heading text-3xl font-bold text-primary mb-4">{copy.events}</h1>
-        <div className="mb-6 space-y-4">
+    <div className="bg-[#f0f4f4]">
+      <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:px-8">
+        <h1 className="font-heading text-3xl font-bold text-[#082a2c]">{copy.events}</h1>
+        <div className="mb-8 mt-6 space-y-4">
           {listFeaturedCompetitions().map((competition) => (
             <CompetitionPromoCard key={competition.slug} lang={lang} competition={competition} />
           ))}
         </div>
-        <div className="space-y-4">
-          {events.map((event, index) => (
-            <Link key={event.slug} href={`/${lang}/events/${event.slug}`} className="card block hover:border-orange">
-              <h2 className="font-heading text-xl font-bold text-primary mt-1">{event.title[lang]}</h2>
-              <p className="text-sm text-gray-600 mt-2">{event.summary[lang]}</p>
-              <p className="text-sm mt-3 text-primary">{event.startsAt.slice(0, 16).replace('T', ' ')} · {event.location[lang]}</p>
-              <p className="text-sm mt-1 text-gray-600">
-                {isRegistrationOpen(event) ? `${copy.registerBy}：${event.registerBy.slice(0, 16).replace('T', ' ')}` : copy.registrationClosed}
-              </p>
-              {(() => {
-                const capacityLabel = eventCapacityLabel(event, registrationCounts[index], lang);
-                return capacityLabel ? <p className="text-sm mt-1 text-gray-600">{capacityLabel}</p> : null;
-              })()}
-            </Link>
-          ))}
-        </div>
+        <h2 className="font-heading text-xl font-bold text-[#082a2c]">{sheet.upcoming}</h2>
+        {upcoming.length === 0 ? (
+          <p className="mt-4 rounded-lg border border-[#d9e4e4] bg-white p-4 text-[#3e5254]">{sheet.empty}</p>
+        ) : (
+          <div className="mt-4 space-y-6">
+            {upcoming.map((event) => (
+              <EventSessionCard key={event.slug} lang={lang} event={event} mode="list" />
+            ))}
+          </div>
+        )}
+        {past.length > 0 && (
+          <div className="mt-10">
+            <h2 className="font-heading text-xl font-bold text-[#082a2c]">{sheet.past}</h2>
+            <ul className="mt-4 space-y-2">
+              {past.map((event) => {
+                const clock = eventSlipClock(event.startsAt);
+                return (
+                  <li key={event.slug}>
+                    <Link
+                      href={`/${lang}/events/${event.slug}`}
+                      className="block rounded-lg border border-[#d9e4e4] bg-white px-4 py-3 text-sm text-[#082a2c] hover:border-[#f7931e]"
+                    >
+                      <span className="font-semibold">{clock.date}</span>
+                      <span className="mx-2 text-[#3e5254]">·</span>
+                      <span>{event.title[lang]}</span>
+                      <span className="mx-2 text-[#3e5254]">·</span>
+                      <span className="text-[#3e5254]">{event.location[lang]}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   );

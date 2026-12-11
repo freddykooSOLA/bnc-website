@@ -1,3 +1,4 @@
+import { getProduct } from '@/lib/shop-catalog';
 import {
   syncCheckInToDatabase,
   syncRegistrationToDatabase,
@@ -133,12 +134,35 @@ async function mutate<T>(fn: (ledger: Ledger) => T): Promise<T> {
   return result;
 }
 
-export async function saveOrder(order: ShopOrder) {
-  const saved = await mutate((ledger) => {
+function phoneTail8(phone: string) {
+  const digits = phone.replace(/\D/g, '');
+  return digits.slice(-8);
+}
+
+export type SaveOrderResult =
+  | { ok: true; order: ShopOrder }
+  | { ok: false; error: 'offer_used' };
+
+export async function saveOrder(order: ShopOrder): Promise<SaveOrderResult> {
+  const saved = await mutate((ledger): SaveOrderResult => {
+    for (const line of order.lines) {
+      const product = getProduct(line.slug);
+      if (!product?.limitOnce) continue;
+      const tail = phoneTail8(order.phone);
+      if (tail.length < 8) continue;
+      const used = ledger.orders.some(
+        (existing) =>
+          phoneTail8(existing.phone) === tail &&
+          existing.lines.some((item) => item.slug === line.slug)
+      );
+      if (used) return { ok: false, error: 'offer_used' };
+    }
     ledger.orders.unshift(order);
-    return order;
+    return { ok: true, order };
   });
-  await syncShopOrderToDatabase(saved);
+  if (saved.ok) {
+    await syncShopOrderToDatabase(saved.order);
+  }
   return saved;
 }
 

@@ -1,7 +1,7 @@
 import type { Lang, LocalizedString } from '@/types';
 
-/** 商店分類。沒有真實供應商或品牌，只用來演示貨架結構。 */
-export type ShopCategoryId = 'sportswear' | 'uniforms' | 'equipment';
+/** 舊分類是示例貨架。recovery／offers 是已定價、可公開的貨。 */
+export type ShopCategoryId = 'sportswear' | 'uniforms' | 'equipment' | 'recovery' | 'offers';
 
 export interface ShopColor {
   id: string;
@@ -13,12 +13,22 @@ export interface ShopProduct {
   category: ShopCategoryId;
   name: LocalizedString;
   summary: LocalizedString;
-  /** 僅作畫面示例，不是確認售價。 */
+  /** 確認售價，或舊示例貨的占位價。 */
   samplePriceHkd: number;
+  /** 劃線原價。優惠才用。 */
+  compareAtHkd?: number;
   sizes: string[];
   colors: ShopColor[];
   /** 團體服可填隊名，後端只保存文字，不會送去印刷。 */
   teamName: boolean;
+  /** 公開商城只列出 true。示例貨留在程式裡，不出現在貨架。 */
+  listed?: boolean;
+  /** true 時畫面寫 HK$，不再寫「售價待確認」。 */
+  priceConfirmed?: boolean;
+  /** 每個電話號碼只能落單一張。 */
+  limitOnce?: boolean;
+  sku?: string;
+  image?: string;
 }
 
 export const SHOP_CATEGORIES: {
@@ -45,6 +55,24 @@ export const SHOP_CATEGORIES: {
     },
   },
   {
+    id: 'recovery',
+    name: { 'zh-hk': '復康用品', 'zh-cn': '复康用品', en: 'Recovery' },
+    blurb: {
+      'zh-hk': 'OKACHI 按摩儀。售價已定，落單後以 FPS 付款。',
+      'zh-cn': 'OKACHI 按摩仪。售价已定，落单后以 FPS 付款。',
+      en: 'OKACHI massagers. Prices are set. Pay by FPS after you place the order.',
+    },
+  },
+  {
+    id: 'offers',
+    name: { 'zh-hk': '優惠', 'zh-cn': '优惠', en: 'Offers' },
+    blurb: {
+      'zh-hk': '會員體驗價。每人限用一次。',
+      'zh-cn': '会员体验价。每人限用一次。',
+      en: 'Member trial price. Once per person.',
+    },
+  },
+  {
     id: 'equipment',
     name: { 'zh-hk': '運動用品', 'zh-cn': '运动用品', en: 'Sports equipment' },
     blurb: {
@@ -66,6 +94,82 @@ const APPAREL_SIZES = ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
 const APPAREL_COLORS = [COLORS.black, COLORS.white, COLORS.orange, COLORS.navy];
 
 export const SHOP_PRODUCTS: ShopProduct[] = [
+  {
+    slug: 'okachi-5698',
+    category: 'recovery',
+    sku: '5698',
+    image: '/shop/5698.webp',
+    listed: true,
+    priceConfirmed: true,
+    name: { 'zh-hk': '小摩盒筋膜槍', 'zh-cn': '小摩盒筋膜枪', en: 'Xiaomohe massage gun' },
+    summary: {
+      'zh-hk': 'OKACHI 小摩盒筋膜槍。貨號 5698。',
+      'zh-cn': 'OKACHI 小摩盒筋膜枪。货号 5698。',
+      en: 'OKACHI Xiaomohe massage gun. SKU 5698.',
+    },
+    samplePriceHkd: 480,
+    sizes: [],
+    colors: [],
+    teamName: false,
+  },
+  {
+    slug: 'okachi-5681',
+    category: 'recovery',
+    sku: '5681',
+    image: '/shop/5681.webp',
+    listed: true,
+    priceConfirmed: true,
+    name: { 'zh-hk': '迷你筋膜槍', 'zh-cn': '迷你筋膜枪', en: 'Mini massage gun' },
+    summary: {
+      'zh-hk': 'OKACHI GLIYA 迷你筋膜槍。貨號 5681。',
+      'zh-cn': 'OKACHI GLIYA 迷你筋膜枪。货号 5681。',
+      en: 'OKACHI GLIYA mini massage gun. SKU 5681.',
+    },
+    samplePriceHkd: 380,
+    sizes: [],
+    colors: [],
+    teamName: false,
+  },
+  {
+    slug: 'okachi-5623',
+    category: 'recovery',
+    sku: '5623',
+    image: '/shop/5623.webp',
+    listed: true,
+    priceConfirmed: true,
+    name: { 'zh-hk': '小摩兔美容按摩儀', 'zh-cn': '小摩兔美容按摩仪', en: 'Xiaomotu beauty massager' },
+    summary: {
+      'zh-hk': 'OKACHI GLIYA 小摩兔美容按摩儀。貨號 5623。',
+      'zh-cn': 'OKACHI GLIYA 小摩兔美容按摩仪。货号 5623。',
+      en: 'OKACHI GLIYA Xiaomotu beauty massager. SKU 5623.',
+    },
+    samplePriceHkd: 780,
+    sizes: [],
+    colors: [],
+    teamName: false,
+  },
+  {
+    slug: 'peikang-physio-trial',
+    category: 'offers',
+    listed: true,
+    priceConfirmed: true,
+    limitOnce: true,
+    compareAtHkd: 1200,
+    name: {
+      'zh-hk': '培康物理治療療程優惠',
+      'zh-cn': '培康物理治疗疗程优惠',
+      en: 'Rehab Motion physiotherapy offer',
+    },
+    summary: {
+      'zh-hk': '原價 HK$1,200。BNC 會員體驗價 HK$600／次。每人限用一次。',
+      'zh-cn': '原价 HK$1,200。BNC 会员体验价 HK$600／次。每人限用一次。',
+      en: 'Was HK$1,200. BNC member trial price HK$600 per session. Once per person.',
+    },
+    samplePriceHkd: 600,
+    sizes: [],
+    colors: [],
+    teamName: false,
+  },
   {
     slug: 'crew-sport-tee',
     category: 'sportswear',
@@ -204,6 +308,23 @@ export function getProduct(slug: string) {
 
 export function productsInCategory(id: ShopCategoryId) {
   return SHOP_PRODUCTS.filter((product) => product.category === id);
+}
+
+export function publicShopProducts() {
+  return SHOP_PRODUCTS.filter((product) => product.listed === true);
+}
+
+export function publicShopCategories() {
+  const ids = new Set(publicShopProducts().map((product) => product.category));
+  return SHOP_CATEGORIES.filter((category) => ids.has(category.id));
+}
+
+export function publicProductsInCategory(id: ShopCategoryId) {
+  return publicShopProducts().filter((product) => product.category === id);
+}
+
+export function formatHkd(amount: number) {
+  return `HK$${amount.toLocaleString('en-HK')}`;
 }
 
 export function samplePriceLabel(lang: Lang, hkd: number) {

@@ -1,74 +1,117 @@
-import { getConfig } from '@/lib/config';
-import type { Lang } from '@/types';
-import Hero from '@/components/Hero';
-import HomeIntro from '@/components/HomeIntro';
-import CompetitionPromoCard from '@/components/CompetitionPromoCard';
-import { listFeaturedCompetitions } from '@/lib/competitions';
-import dynamic from 'next/dynamic';
+import Link from "next/link";
+import { getConfig } from "@/lib/config";
+import type { Lang, SeasonData, YoutubeVideo } from "@/types";
 
-const LeagueSelector = dynamic(() => import('@/components/LeagueSelector'), {
-  loading: () => (
-    <section className="bg-light-bg py-12 min-h-[200px]" aria-busy="true" aria-label="Loading" />
-  ),
-});
-
-const YoutubeFeed = dynamic(() => import('@/components/YoutubeFeed'), {
-  loading: () => null,
-});
-
-const FacebookFeed = dynamic(() => import('@/components/FacebookFeed'), {
-  loading: () => null,
-});
+type SeasonPack = { ok: true; data: SeasonData } | { ok: false; data: null };
+import HomeUpcoming from "@/components/HomeUpcoming";
+import HomeLeaguePanels, { type HomeReportRow } from "@/components/HomeLeaguePanels";
+import YoutubeFeed from "@/components/YoutubeFeed";
+import { listFeaturedCompetitions, competitionDetailPath } from "@/lib/competitions";
+import { getCachedSeasonData } from "@/lib/scorelab-cache";
+import { compareMatchDateDesc, formatMatchDateHK } from "@/lib/scorelab-time";
+import { fetchLatestVideos } from "@/lib/youtube";
 
 interface HomePageProps {
   params: { lang: string };
 }
 
-/** 首页 */
+export const dynamic = "force-dynamic";
+
+const COMP_TITLE: Record<Lang, string> = {
+  "zh-hk": "賽事",
+  "zh-cn": "赛事",
+  en: "Competitions",
+};
+
+function within<T>(promise: Promise<T>, ms: number, fallback: T): Promise<T> {
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(fallback), ms);
+    promise.then(
+      (value) => {
+        clearTimeout(timer);
+        resolve(value);
+      },
+      () => {
+        clearTimeout(timer);
+        resolve(fallback);
+      }
+    );
+  });
+}
+
+function reportRows(data: SeasonData, lang: Lang, leagueId: string): HomeReportRow[] {
+  return data.matches
+    .filter((match) => match.isMatchEnd && match.homeScore != null && match.awayScore != null)
+    .sort((a, b) => compareMatchDateDesc(a.date, b.date))
+    .slice(0, 3)
+    .map((match) => ({
+      id: match.id,
+      date: formatMatchDateHK(match.date, lang),
+      home: match.homeTeam,
+      away: match.awayTeam,
+      score: `${match.homeScore}–${match.awayScore}`,
+      href: `/${lang}/news/${leagueId}/${match.id}`,
+    }));
+}
+
+/** 首頁：功能在頂欄，接著是下一場活動單。 */
 export default async function HomePage({ params }: HomePageProps) {
   const lang = params.lang as Lang;
   const config = getConfig();
+  const leagues = config.matches.leagues;
+  const defaultLeague =
+    leagues.find((league) => league.id === config.matches.defaultLeagueId) ?? leagues[0];
 
-  const hasCustomBg = Boolean(config.hero.backgroundImage?.startsWith('/uploads/'));
+  const seasonMiss: SeasonPack = { ok: false, data: null };
+  const [videos, seasonPack] = await Promise.all([
+    within(fetchLatestVideos(4), 18000, [] as YoutubeVideo[]),
+    defaultLeague
+      ? within<SeasonPack>(
+          getCachedSeasonData(defaultLeague.url).then((data) => ({ ok: true, data })),
+          18000,
+          seasonMiss
+        )
+      : Promise.resolve(seasonMiss),
+  ]);
+
+  const reports = seasonPack.ok && seasonPack.data && defaultLeague
+    ? reportRows(seasonPack.data, lang, defaultLeague.id)
+    : [];
+  const competitions = listFeaturedCompetitions();
 
   return (
-    <div className="flex flex-col">
-      {hasCustomBg ? (
-        <link
-          rel="preload"
-          as="image"
-          href={config.hero.backgroundImage}
-          fetchPriority="high"
-        />
-      ) : null}
-      <div className="order-1">
-        <Hero lang={lang} config={config} />
-      </div>
-      <div className="order-2">
-        <LeagueSelector
-          lang={lang}
-          leagues={config.matches.leagues}
-          defaultLeagueId={config.matches.defaultLeagueId}
-        />
-      </div>
-      <div className="order-3">
-        <YoutubeFeed lang={lang} />
-      </div>
-      <div className="order-4">
-        <FacebookFeed lang={lang} config={config} />
-      </div>
-      <div className="order-5 bg-white border-b border-gray-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-          <div className="space-y-4">
-            {listFeaturedCompetitions().map((competition) => (
-              <CompetitionPromoCard key={competition.slug} lang={lang} competition={competition} />
+    <div className="overflow-x-clip bg-[#f0f4f4] text-[#082a2c]">
+      <HomeUpcoming lang={lang} />
+      <HomeLeaguePanels
+        lang={lang}
+        leagues={leagues.map((league) => ({ id: league.id, season: league.season }))}
+        defaultLeagueId={defaultLeague?.id ?? ""}
+        initialOk={seasonPack.ok}
+        initialStandings={seasonPack.data?.standings ?? []}
+        initialReports={reports}
+      />
+      <YoutubeFeed lang={lang} layout="home" initialVideos={videos} />
+      {competitions.length > 0 ? (
+        <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
+          <h2 className="mb-3 font-heading text-xl font-bold">{COMP_TITLE[lang]}</h2>
+          <ul className="space-y-3">
+            {competitions.map((competition) => (
+              <li key={competition.slug}>
+                <Link
+                  href={competitionDetailPath(competition.slug, lang)}
+                  className="block rounded-lg border border-[#d9e4e4] bg-white p-4 text-[#082a2c] hover:border-[#f7931e]"
+                >
+                  <p className="text-sm font-semibold text-[#b86308]">{competition.shortTitle[lang]}</p>
+                  <p className="mt-1 font-heading text-lg font-bold leading-snug">{competition.title[lang]}</p>
+                  <p className="mt-2 text-sm text-[#3e5254]">
+                    {competition.dateRange[lang]} · {competition.schedule[lang]}
+                  </p>
+                </Link>
+              </li>
             ))}
-          </div>
-        </div>
-      </div>
-      <div className="order-6">
-        <HomeIntro lang={lang} config={config} headingLevel={hasCustomBg ? 'h1' : 'h2'} />
-      </div>
+          </ul>
+        </section>
+      ) : null}
     </div>
   );
 }

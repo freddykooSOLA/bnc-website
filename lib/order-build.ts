@@ -1,4 +1,4 @@
-import { getProduct, SHOP_PRODUCTS } from '@/lib/shop-catalog';
+import { getProduct } from '@/lib/shop-catalog';
 import type { Lang } from '@/types';
 import { clip, hasAtLeastDigits, makeRef } from '@/lib/codes';
 
@@ -34,12 +34,18 @@ export function buildOrder(body: {
     return { error: 'empty_cart' as const };
   }
 
+  const limitOnceSeen = new Set<string>();
   const lines = [];
   for (const line of body.lines) {
     const product = getProduct(String(line.slug || ''));
-    if (!product) return { error: 'unknown_product' as const };
+    if (!product || product.listed !== true) return { error: 'unknown_product' as const };
     const qty = Math.floor(Number(line.qty));
     if (!Number.isFinite(qty) || qty < 1 || qty > 20) return { error: 'invalid_qty' as const };
+    if (product.limitOnce) {
+      if (qty !== 1) return { error: 'invalid_qty' as const };
+      if (limitOnceSeen.has(product.slug)) return { error: 'invalid_qty' as const };
+      limitOnceSeen.add(product.slug);
+    }
     const size = clip(line.size, 12);
     const color = clip(line.color, 20);
     const teamName = clip(line.teamName, 24);
@@ -57,9 +63,6 @@ export function buildOrder(body: {
       samplePriceHkd: product.samplePriceHkd,
     });
   }
-
-  const known = new Set(SHOP_PRODUCTS.map((product) => product.slug));
-  if (lines.some((line) => !known.has(line.slug))) return { error: 'unknown_product' as const };
 
   return {
     order: {

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Lang } from '@/types';
 import { SECTION_COPY } from '@/lib/section-copy';
-import { getProduct, samplePriceLabel } from '@/lib/shop-catalog';
+import { formatHkd, getProduct } from '@/lib/shop-catalog';
 import { readCart, removeLine, updateQty, type CartLine } from '@/lib/cart-client';
 
 export default function CartView({ lang }: { lang: Lang }) {
@@ -20,7 +20,7 @@ export default function CartView({ lang }: { lang: Lang }) {
 
   if (lines.length === 0) {
     return (
-      <div className="card">
+      <div className="rounded-lg border border-[#d9e4e4] bg-white p-6">
         <p className="mb-4">{copy.emptyCart}</p>
         <Link href={`/${lang}/shop`} className="btn-primary">
           {copy.continueShop}
@@ -29,35 +29,53 @@ export default function CartView({ lang }: { lang: Lang }) {
     );
   }
 
+  const total = lines.reduce((sum, line) => {
+    const product = getProduct(line.slug);
+    return sum + (product?.listed ? product.samplePriceHkd * line.qty : 0);
+  }, 0);
+
   return (
     <div className="space-y-4">
       {lines.map((line, index) => {
         const product = getProduct(line.slug);
-        const color = product?.colors.find((item) => item.id === line.color);
+        if (!product?.listed) return null;
+        const color = product.colors.find((item) => item.id === line.color);
+        const lineTotal = product.samplePriceHkd * line.qty;
         return (
-          <div key={`${line.slug}-${index}`} className="card flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div
+            key={`${line.slug}-${index}`}
+            className="flex flex-col justify-between gap-4 rounded-lg border border-[#d9e4e4] bg-white p-6 sm:flex-row sm:items-center"
+          >
             <div>
-              <p className="font-semibold text-primary">{product ? product.name[lang] : line.slug}</p>
-              <p className="text-sm text-gray-500">
+              <p className="font-semibold text-[#082a2c]">{product.name[lang]}</p>
+              <p className="text-sm text-[#3e5254]">
                 {[line.size, color?.label[lang], line.teamName].filter(Boolean).join(' · ')}
               </p>
-              <p className="text-sm text-orange">{copy.pricePending}</p>
-              {product && (
-                <p className="text-sm">{samplePriceLabel(lang, product.samplePriceHkd)}</p>
+              {product.compareAtHkd && product.limitOnce ? (
+                <p className="mt-1 text-sm">
+                  <span className="text-[#3e5254] line-through">{formatHkd(product.compareAtHkd)}</span>
+                  <span className="ml-2 font-semibold">{formatHkd(lineTotal)}</span>
+                </p>
+              ) : (
+                <p className="mt-1 text-sm font-semibold">{formatHkd(lineTotal)}</p>
               )}
             </div>
             <div className="flex items-center gap-3">
-              <input
-                type="number"
-                min={1}
-                max={20}
-                value={line.qty}
-                onChange={(event) => updateQty(index, Number(event.target.value))}
-                className="input-field w-20"
-              />
+              {product.limitOnce ? (
+                <span className="text-sm text-[#3e5254]">1</span>
+              ) : (
+                <input
+                  type="number"
+                  min={1}
+                  max={20}
+                  value={line.qty}
+                  onChange={(event) => updateQty(index, Number(event.target.value))}
+                  className="input-field w-20"
+                />
+              )}
               <button
                 type="button"
-                className="text-sm text-gray-500 hover:text-primary"
+                className="text-sm text-[#3e5254] hover:text-[#082a2c]"
                 onClick={() => removeLine(index)}
               >
                 ×
@@ -66,6 +84,7 @@ export default function CartView({ lang }: { lang: Lang }) {
           </div>
         );
       })}
+      <p className="font-heading text-xl font-bold text-[#082a2c]">{formatHkd(total)}</p>
       <Link href={`/${lang}/shop/checkout`} className="btn-primary">
         {copy.checkout}
       </Link>

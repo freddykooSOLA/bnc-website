@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import Link from 'next/link';
 import type { Lang, SiteConfig } from '@/types';
 
 interface FooterProps {
@@ -48,9 +49,14 @@ export default function Footer({ lang, config }: FooterProps) {
     <footer className="bg-primary text-white mt-auto">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-white/70 text-sm text-center md:text-left">
-            {config.footer.copyright[lang]}
-          </p>
+          <div className="text-center md:text-left">
+            <Link href={`/${lang}/about`} className="text-sm text-white/80 hover:text-[#f7931e] hover:underline">
+              {config.nav.about[lang]}
+            </Link>
+            <p className="text-white/70 text-sm mt-1">
+              {config.footer.copyright[lang]}
+            </p>
+          </div>
 
           <div className="flex items-center gap-4">
             {socials.map((s) => (

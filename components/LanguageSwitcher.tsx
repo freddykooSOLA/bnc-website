@@ -25,15 +25,16 @@ export default function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
   }
 
   return (
-    <div className="flex items-center gap-1 bg-white/10 rounded-lg p-1">
+    <div className="flex items-center gap-0.5 rounded-lg bg-white/10 p-0.5">
       {LANGUAGES.map((l) => (
         <Link
           key={l}
           href={getLangPath(l)}
-          className={`px-2.5 py-1 rounded-md text-xs font-semibold transition-colors ${
+          aria-current={l === lang ? "page" : undefined}
+          className={`rounded-md px-2 py-1 text-xs font-semibold hover:underline ${
             l === lang
-              ? 'bg-orange text-white'
-              : 'text-white/70 hover:text-white hover:bg-white/10'
+              ? "bg-[#f7931e] text-[#082a2c]"
+              : "text-white/80 hover:text-[#f7931e]"
           }`}
           aria-label={`Switch to ${l}`}
         >

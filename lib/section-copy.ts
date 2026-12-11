@@ -54,6 +54,7 @@ export const SECTION_COPY: Record<Lang, {
   back: string;
   required: string;
   contactOptional: string;
+  offerUsed: string;
   teamOptional: string;
   needsJersey: string;
   needsJerseyNo: string;
@@ -69,7 +70,7 @@ export const SECTION_COPY: Record<Lang, {
   eventPaymentWhatsApp: string;
 }> = {
   'zh-hk': {
-    shop: '商店',
+    shop: '商城',
     events: '活動',
     cart: '購物車',
     pricePending: '建議售價待確認',
@@ -84,15 +85,15 @@ export const SECTION_COPY: Record<Lang, {
     emptyCart: '購物車是空的。',
     checkout: '前往結帳',
     continueShop: '繼續選購',
-    checkoutTitle: '示範結帳',
-    mockPay: '這一步不會扣款，也沒有連接支付閘道。送出後只會產生一張可查看的示例訂單。',
+    checkoutTitle: '結帳',
+    mockPay: '送出後不會自動扣款。請用 FPS 90944252 付訂單金額，再把入數收據經 WhatsApp 發來核對。',
     name: '姓名',
     phone: '電話',
     email: '電郵（可選）',
     note: '備註（可選）',
-    placeOrder: '送出示例訂單',
-    orderTitle: '示例訂單',
-    orderMock: '訂單已記錄，狀態為待支付示例。沒有收款。',
+    placeOrder: '送出訂單',
+    orderTitle: '訂單',
+    orderMock: '訂單已記下，尚未收款。請用下面的 FPS 付款，並把收據發來。',
     eventsBanner: '以下是示例活動，用來先跑通報名與簽到。日期、場地、費用及名額都待確認，並非正式賽程。正式賽程仍在「比賽」頁。',
     registerBy: '報名截止',
     registrationClosed: '報名已截止',
@@ -134,9 +135,10 @@ export const SECTION_COPY: Record<Lang, {
     back: '返回',
     required: '請填寫必填欄位。',
     contactOptional: '電郵如有填寫，只用於這張紀錄。',
+    offerUsed: '這個優惠每個電話號碼只可用一次。',
   },
   'zh-cn': {
-    shop: '商店',
+    shop: '商城',
     events: '活动',
     cart: '购物车',
     pricePending: '建议售价待确认',
@@ -151,15 +153,15 @@ export const SECTION_COPY: Record<Lang, {
     emptyCart: '购物车是空的。',
     checkout: '前往结账',
     continueShop: '继续选购',
-    checkoutTitle: '示范结账',
-    mockPay: '这一步不会扣款，也没有连接支付网关。送出后只会产生一张可查看的示例订单。',
+    checkoutTitle: '结账',
+    mockPay: '送出后不会自动扣款。请用 FPS 90944252 付订单金额，再把入数收据经 WhatsApp 发来核对。',
     name: '姓名',
     phone: '电话',
     email: '邮箱（可选）',
     note: '备注（可选）',
-    placeOrder: '送出示例订单',
-    orderTitle: '示例订单',
-    orderMock: '订单已记录，状态为待支付示例。没有收款。',
+    placeOrder: '送出订单',
+    orderTitle: '订单',
+    orderMock: '订单已记下，尚未收款。请用下面的 FPS 付款，并把收据发来。',
     eventsBanner: '以下是示例活动，用来先跑通报名与签到。日期、场地、费用及名额都待确认，并非正式赛程。正式赛程仍在「比赛」页。',
     registerBy: '报名截止',
     registrationClosed: '报名已截止',
@@ -201,6 +203,7 @@ export const SECTION_COPY: Record<Lang, {
     back: '返回',
     required: '请填写必填栏位。',
     contactOptional: '邮箱如有填写，只用于这张纪录。',
+    offerUsed: '这个优惠每个电话号码只可用一次。',
   },
   en: {
     shop: 'Shop',
@@ -218,15 +221,15 @@ export const SECTION_COPY: Record<Lang, {
     emptyCart: 'Your cart is empty.',
     checkout: 'Checkout',
     continueShop: 'Continue shopping',
-    checkoutTitle: 'Sample checkout',
-    mockPay: 'This step does not charge a card and is not connected to a payment gateway. Submitting creates a sample order you can view.',
+    checkoutTitle: 'Checkout',
+    mockPay: 'Submitting does not charge a card. Pay the order total by FPS to 90944252, then send the receipt on WhatsApp.',
     name: 'Name',
     phone: 'Phone',
     email: 'Email (optional)',
     note: 'Note (optional)',
-    placeOrder: 'Place sample order',
-    orderTitle: 'Sample order',
-    orderMock: 'The order is recorded as an unpaid sample. No payment was taken.',
+    placeOrder: 'Place order',
+    orderTitle: 'Order',
+    orderMock: 'The order is saved and not yet paid. Pay by FPS below and send the receipt.',
     eventsBanner: 'These sample activities exercise registration and check-in. Dates, venues, fees, and capacity are not confirmed and are not the official schedule. Live fixtures stay on the Matches page.',
     registerBy: 'Registration closes',
     registrationClosed: 'Registration closed',
@@ -268,5 +271,6 @@ export const SECTION_COPY: Record<Lang, {
     back: 'Back',
     required: 'Please fill in the required fields.',
     contactOptional: 'If you add an email, it is stored only on this record.',
+    offerUsed: 'This offer can be used once per phone number.',
   },
 };

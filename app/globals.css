@@ -51,7 +51,7 @@ h1, h2 {
 }
 
 .btn-primary {
-  @apply inline-flex items-center gap-2 bg-orange hover:bg-orange-600 text-white font-semibold px-6 py-3 rounded-lg transition-colors;
+  @apply inline-flex items-center gap-2 bg-orange hover:bg-orange-600 text-[#082a2c] font-semibold px-6 py-3 rounded-lg transition-colors;
 }
 
 .btn-secondary {
@@ -120,4 +120,11 @@ h1, h2 {
   .bnc-court-line {
     animation: none;
   }
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid #f7931e;
+  outline-offset: 2px;
 }

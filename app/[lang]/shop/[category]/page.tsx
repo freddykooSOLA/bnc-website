@@ -1,13 +1,20 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getConfig } from '@/lib/config';
 import { isValidLang } from '@/lib/i18n';
 import { generatePageMetadata } from '@/lib/seo';
 import { SECTION_COPY } from '@/lib/section-copy';
-import { getCategory, productsInCategory, samplePriceLabel } from '@/lib/shop-catalog';
+import { SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
+import {
+  formatHkd,
+  getCategory,
+  publicProductsInCategory,
+  type ShopCategoryId,
+  type ShopProduct,
+} from '@/lib/shop-catalog';
 import type { Lang } from '@/types';
-import SampleTile from '@/components/SampleTile';
 
 export async function generateMetadata({
   params,
@@ -25,27 +32,57 @@ export async function generateMetadata({
   );
 }
 
+function ProductCard({ lang, product, href }: { lang: Lang; product: ShopProduct; href: string }) {
+  return (
+    <Link
+      href={href}
+      className="flex h-full flex-col rounded-lg border border-[#d9e4e4] bg-white p-4 text-[#082a2c] hover:border-[#f7931e]"
+    >
+      {product.image ? (
+        <div className="relative mb-4 aspect-square w-full overflow-hidden rounded-lg bg-[#f0f4f4]">
+          <Image src={product.image} alt="" fill className="object-cover" sizes="(max-width:1280px) 33vw, 320px" />
+        </div>
+      ) : null}
+      {product.sku ? <p className="text-xs text-[#3e5254]">{product.sku}</p> : null}
+      <h2 className="mt-1 font-semibold leading-snug">{product.name[lang]}</h2>
+      {product.compareAtHkd ? (
+        <p className="mt-auto pt-3 text-sm">
+          <span className="text-[#3e5254] line-through">{formatHkd(product.compareAtHkd)}</span>
+          <span className="ml-2 font-heading text-lg font-bold">{formatHkd(product.samplePriceHkd)}</span>
+        </p>
+      ) : (
+        <p className="mt-auto pt-3 font-heading text-lg font-bold">{formatHkd(product.samplePriceHkd)}</p>
+      )}
+    </Link>
+  );
+}
+
 export default function CategoryPage({ params }: { params: { lang: string; category: string } }) {
   if (!isValidLang(params.lang)) notFound();
+  if (!SHOP_SECTION_PUBLIC) notFound();
   const category = getCategory(params.category);
   if (!category) notFound();
   const lang: Lang = params.lang;
   const copy = SECTION_COPY[lang];
+  const products = publicProductsInCategory(category.id as ShopCategoryId);
+  if (products.length === 0) notFound();
 
   return (
-    <div className="bg-light-bg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <Link href={`/${lang}/shop`} className="text-sm text-orange">{copy.back}</Link>
-        <h1 className="font-heading text-3xl font-bold text-primary mt-3">{category.name[lang]}</h1>
-        <p className="text-gray-600 mt-2 mb-8">{category.blurb[lang]}</p>
-        <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-          {productsInCategory(category.id).map((product) => (
-            <Link key={product.slug} href={`/${lang}/shop/product/${product.slug}`} className="card hover:border-orange">
-              <SampleTile label={product.name[lang]} />
-              <h2 className="mt-4 font-semibold text-primary">{product.name[lang]}</h2>
-              <p className="text-xs text-orange mt-1">{copy.pricePending}</p>
-              <p className="text-sm">{samplePriceLabel(lang, product.samplePriceHkd)}</p>
-            </Link>
+    <div className="bg-[#f0f4f4]">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+        <Link href={`/${lang}/shop`} className="text-sm font-semibold text-[#b86308] hover:underline">
+          {copy.back}
+        </Link>
+        <h1 className="mt-3 font-heading text-3xl font-bold text-[#082a2c]">{category.name[lang]}</h1>
+        <p className="mt-2 mb-8 text-[#3e5254]">{category.blurb[lang]}</p>
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {products.map((product) => (
+            <ProductCard
+              key={product.slug}
+              lang={lang}
+              product={product}
+              href={`/${lang}/shop/product/${product.slug}`}
+            />
           ))}
         </div>
       </div>

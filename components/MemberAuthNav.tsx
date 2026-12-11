@@ -1,88 +1,49 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import { signOut, useSession } from 'next-auth/react';
-import OAuthSignInButtons from '@/components/OAuthSignInButtons';
-import type { Lang } from '@/types';
+import Link from "next/link";
+import { signOut, useSession } from "next-auth/react";
+import type { Lang } from "@/types";
+import { HOME_NAV } from "@/lib/home-nav";
 
-const COPY: Record<
-  Lang,
-  {
-    signOut: string;
-    myRegistrations: string;
-    myTeams: string;
-    myAccount: string;
-    loading: string;
-  }
-> = {
-  'zh-hk': {
-    signOut: '登出',
-    myRegistrations: '我的報名',
-    myTeams: '我的球隊',
-    myAccount: '我的帳戶',
-    loading: '載入中…',
-  },
-  'zh-cn': {
-    signOut: '登出',
-    myRegistrations: '我的报名',
-    myTeams: '我的球队',
-    myAccount: '我的账户',
-    loading: '加载中…',
-  },
-  en: {
-    signOut: 'Sign out',
-    myRegistrations: 'My registrations',
-    myTeams: 'My teams',
-    myAccount: 'My account',
-    loading: 'Loading…',
-  },
+const SIGN_OUT: Record<Lang, string> = {
+  "zh-hk": "登出",
+  "zh-cn": "登出",
+  en: "Sign out",
 };
 
+/** 頂欄會員狀態。未登入仍顯示「會員」，去帳戶頁。1280 的八格已有會員，避免再重複一次。 */
 export default function MemberAuthNav({ lang }: { lang: Lang }) {
   const { data: session, status } = useSession();
-  const copy = COPY[lang];
+  const accountLabel = HOME_NAV[lang].account;
 
-  if (status === 'loading') {
+  if (status === "loading" || !session?.user) {
     return (
-      <span className="text-xs text-white/60 hidden sm:inline">{copy.loading}</span>
-    );
-  }
-
-  if (!session?.user) {
-    return (
-      <OAuthSignInButtons lang={lang} callbackUrl={`/${lang}/my-registrations`} layout="row" />
-    );
-  }
-
-  const label = session.user.name || session.user.email || '';
-
-  return (
-    <div className="flex items-center gap-2 shrink-0">
       <Link
         href={`/${lang}/account`}
-        className="text-xs sm:text-sm text-white/90 hover:text-white hidden md:inline"
+        className="inline-flex min-h-11 items-center whitespace-nowrap px-1 text-sm font-semibold text-white hover:text-[#f7931e] xl:hidden"
       >
-        {copy.myAccount}
+        {accountLabel}
       </Link>
+    );
+  }
+
+  const label = session.user.name || session.user.email || accountLabel;
+
+  return (
+    <div className="flex items-center gap-1">
       <Link
-        href={`/${lang}/my-teams`}
-        className="text-xs sm:text-sm text-white/90 hover:text-white hidden md:inline"
-      >
-        {copy.myTeams}
-      </Link>
-      <Link
-        href={`/${lang}/my-registrations`}
-        className="text-xs sm:text-sm text-white/90 hover:text-white hidden lg:inline max-w-[8rem] truncate"
+        href={`/${lang}/account`}
+        className="inline-flex min-h-11 max-w-[5rem] items-center truncate text-xs font-semibold text-white hover:text-[#f7931e]"
         title={label}
       >
-        {copy.myRegistrations}
+        {label}
       </Link>
       <button
         type="button"
         onClick={() => signOut({ callbackUrl: `/${lang}` })}
-        className="text-xs sm:text-sm font-medium px-3 py-1.5 rounded-lg bg-white/15 hover:bg-white/25 text-white whitespace-nowrap"
+        className="inline-flex min-h-11 items-center bg-transparent px-1 text-xs font-semibold text-white hover:text-[#f7931e]"
       >
-        {copy.signOut}
+        {SIGN_OUT[lang]}
       </button>
     </div>
   );

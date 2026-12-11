@@ -34,7 +34,8 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
       });
       const data = await response.json();
       if (!response.ok) {
-        setError(data.error || copy.required);
+        if (data.error === 'offer_used') setError(copy.offerUsed);
+        else setError(data.error || copy.required);
         return;
       }
       clearCart();
@@ -48,7 +49,7 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
 
   if (lines.length === 0) {
     return (
-      <div className="card">
+      <div className="rounded-lg border border-[#d9e4e4] bg-white p-6">
         <p className="mb-4">{copy.emptyCart}</p>
         <Link href={`/${lang}/shop`} className="btn-primary">
           {copy.continueShop}
@@ -58,25 +59,23 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="card space-y-4 max-w-xl">
-      <p className="text-sm bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-amber-900">
-        {copy.mockPay}
-      </p>
+    <form onSubmit={onSubmit} className="max-w-xl space-y-4 rounded-lg border border-[#d9e4e4] bg-white p-6">
+      <p className="rounded-lg border border-[#d9e4e4] bg-[#f0f4f4] px-3 py-2 text-sm text-[#082a2c]">{copy.mockPay}</p>
       <label className="block text-sm">
-        <span className="font-medium text-primary">{copy.name}</span>
+        <span className="font-medium text-[#082a2c]">{copy.name}</span>
         <input required value={name} onChange={(event) => setName(event.target.value)} className="input-field mt-1" />
       </label>
       <label className="block text-sm">
-        <span className="font-medium text-primary">{copy.phone}</span>
+        <span className="font-medium text-[#082a2c]">{copy.phone}</span>
         <input required value={phone} onChange={(event) => setPhone(event.target.value)} className="input-field mt-1" />
       </label>
       <label className="block text-sm">
-        <span className="font-medium text-primary">{copy.email}</span>
+        <span className="font-medium text-[#082a2c]">{copy.email}</span>
         <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} className="input-field mt-1" />
-        <span className="mt-1 block text-xs text-gray-500">{copy.contactOptional}</span>
+        <span className="mt-1 block text-xs text-[#3e5254]">{copy.contactOptional}</span>
       </label>
       <label className="block text-sm">
-        <span className="font-medium text-primary">{copy.note}</span>
+        <span className="font-medium text-[#082a2c]">{copy.note}</span>
         <textarea value={note} maxLength={400} onChange={(event) => setNote(event.target.value)} className="input-field mt-1" rows={3} />
       </label>
       {error && <p className="text-sm text-red-600">{error}</p>}

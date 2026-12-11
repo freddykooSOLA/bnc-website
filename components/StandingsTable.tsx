@@ -15,6 +15,8 @@ interface StandingsTableProps {
   /** 显示正序/倒序切换（首页排名使用） */
   sortable?: boolean;
   leagueId?: string;
+  /** 首頁用：不要用負外邊距，避免窄螢幕把整頁撐寬 */
+  contained?: boolean;
 }
 
 type SortDir = 'asc' | 'desc';
@@ -26,6 +28,7 @@ export default function StandingsTable({
   compact = false,
   sortable = false,
   leagueId,
+  contained = false,
 }: StandingsTableProps) {
   const t = UI_TEXT[lang];
   const [sortDir, setSortDir] = useState<SortDir>('asc');
@@ -76,7 +79,7 @@ export default function StandingsTable({
         </div>
       )}
 
-      <div className="table-scroll">
+      <div className={contained ? "max-w-full overflow-x-auto" : "table-scroll"}>
         <table className="w-full text-sm">
           <thead>
             <tr className="border-b-2 border-primary/10">

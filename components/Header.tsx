@@ -1,116 +1,137 @@
-'use client';
+"use client";
 
-import Link from 'next/link';
-import Image from 'next/image';
-import { usePathname } from 'next/navigation';
-import { useState } from 'react';
-import type { Lang, SiteConfig } from '@/types';
-import { SECTION_COPY } from '@/lib/section-copy';
-import { EVENTS_SECTION_PUBLIC, SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
-import { UI_TEXT } from '@/lib/i18n';
-import LanguageSwitcher from './LanguageSwitcher';
-import MemberAuthNav from './MemberAuthNav';
+import Link from "next/link";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { useState } from "react";
+import type { Lang, SiteConfig } from "@/types";
+import {
+  HOME_NAV,
+  HOME_NAV_ORDER,
+  homeNavActive,
+  homeNavHref,
+  isHomePath,
+} from "@/lib/home-nav";
+import LanguageSwitcher from "./LanguageSwitcher";
+import MemberAuthNav from "./MemberAuthNav";
 
 interface HeaderProps {
   lang: Lang;
   config: SiteConfig;
 }
 
-/** 全局导航头部 */
-export default function Header({ lang, config }: HeaderProps) {
-  const pathname = usePathname();
-  const [logoError, setLogoError] = useState(false);
+const NAV_LABEL: Record<Lang, string> = {
+  "zh-hk": "功能",
+  "zh-cn": "功能",
+  en: "Sections",
+};
 
-  const copy = SECTION_COPY[lang];
-  const t = UI_TEXT[lang];
-  const navItems = [
-    { key: 'home', href: `/${lang}`, label: config.nav.home[lang] },
-    { key: 'about', href: `/${lang}/about`, label: config.nav.about[lang] },
-    { key: 'matches', href: `/${lang}/matches`, label: config.nav.matches[lang] },
-    {
-      key: 'hallOfFame',
-      href: `/${lang}/hall-of-fame`,
-      label: config.nav.hallOfFame[lang],
-    },
-    { key: 'news', href: `/${lang}/news`, label: t.navNews },
-    { key: 'shop', href: `/${lang}/shop`, label: copy.shop, show: SHOP_SECTION_PUBLIC },
-    { key: 'events', href: `/${lang}/events`, label: copy.events, show: EVENTS_SECTION_PUBLIC },
-  ].filter((item) => item.show !== false);
+/** 共用頂欄。桌面列可換行，不固定 56px。外連開新分頁。較窄寬度用格網。 */
+export default function Header({ lang, config }: HeaderProps) {
+  const pathname = usePathname() || `/${lang}`;
+  const [logoError, setLogoError] = useState(false);
+  const onHome = isHomePath(pathname, lang);
+  const labels = HOME_NAV[lang];
+  const items = HOME_NAV_ORDER.map((key) => ({
+    key,
+    href: homeNavHref(key, lang, onHome),
+    label: labels[key],
+    active: homeNavActive(key, pathname, lang),
+    external: key === "kit",
+  }));
 
   return (
-    <header className="bg-primary text-white sticky top-0 z-50 shadow-lg">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-16 md:h-20">
-          <Link href={`/${lang}`} className="flex items-center gap-3 shrink-0">
-            <div className="relative w-10 h-10 md:w-12 md:h-12 rounded-full overflow-hidden flex items-center justify-center shrink-0">
+    <>
+      <header className="sticky top-0 z-50 bg-[#082a2c] text-white">
+        <div className="mx-auto flex min-h-14 max-w-7xl flex-wrap items-center gap-x-2 gap-y-1 overflow-visible px-3 py-2 sm:px-6">
+          <Link
+            href={`/${lang}`}
+            className="flex min-w-0 items-center gap-2 hover:opacity-80"
+          >
+            <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
               {!logoError ? (
                 <Image
                   src={config.logo}
                   alt={config.siteName[lang]}
-                  width={48}
-                  height={48}
+                  width={32}
+                  height={32}
                   className="object-contain"
                   onError={() => setLogoError(true)}
                 />
               ) : (
-                <span className="text-primary font-bold text-lg">BNC</span>
+                <span className="text-sm font-bold text-[#f7931e]">BNC</span>
               )}
-            </div>
-            <span className="font-heading font-bold text-lg md:text-xl hidden sm:block">
+            </span>
+            <span className="hidden truncate font-heading text-sm font-bold sm:block xl:hidden">
               {config.siteName[lang]}
             </span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-1">
-            {navItems.map((item) => {
-              const isActive =
-                item.href === `/${lang}`
-                  ? pathname === `/${lang}` || pathname === `/${lang}/`
-                  : pathname.startsWith(item.href);
-              return (
+          <nav
+            aria-label={NAV_LABEL[lang]}
+            className="ml-auto hidden min-w-0 flex-1 flex-wrap items-center justify-end gap-x-0.5 gap-y-1 xl:flex"
+          >
+            {items.map((item) =>
+              item.external ? (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener"
+                  className="whitespace-nowrap rounded-lg px-2 py-1 text-sm font-medium text-white hover:text-[#f7931e]"
+                >
+                  {item.label}
+                </a>
+              ) : (
                 <Link
                   key={item.key}
                   href={item.href}
-                  className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
-                    isActive
-                      ? 'bg-orange text-white'
-                      : 'text-white/80 hover:text-white hover:bg-white/10'
+                  aria-current={item.active ? "page" : undefined}
+                  className={`whitespace-nowrap rounded-lg px-2 py-1 text-sm font-medium hover:text-[#f7931e] ${
+                    item.active ? "text-[#f7931e]" : "text-white"
                   }`}
                 >
                   {item.label}
                 </Link>
-              );
-            })}
+              )
+            )}
           </nav>
 
-          <div className="flex items-center gap-2 sm:gap-3">
-            <MemberAuthNav lang={lang} />
+          <div className="ml-auto flex shrink-0 items-center gap-1 xl:ml-2">
             <LanguageSwitcher lang={lang} />
+            <MemberAuthNav lang={lang} />
           </div>
         </div>
+      </header>
 
-        <nav className="md:hidden flex overflow-x-auto gap-1 pb-3 -mx-4 px-4">
-          {navItems.map((item) => {
-            const isActive =
-              item.href === `/${lang}`
-                ? pathname === `/${lang}` || pathname === `/${lang}/`
-                : pathname.startsWith(item.href);
-            return (
-              <Link
-                key={item.key}
-                href={item.href}
-                className={`px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap transition-colors ${
-                  isActive
-                    ? 'bg-orange text-white'
-                    : 'text-white/70 hover:text-white bg-white/10'
-                }`}
-              >
-                {item.label}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-    </header>
+      <nav aria-label={NAV_LABEL[lang]} className="bg-[#f0f4f4] px-3 pb-3 pt-2 xl:hidden">
+        <ul className="grid grid-cols-4 gap-2">
+          {items.map((item) => (
+            <li key={item.key} className="min-w-0">
+              {item.external ? (
+                <a
+                  href={item.href}
+                  target="_blank"
+                  rel="noopener"
+                  className="flex min-h-11 items-center justify-center rounded-lg border border-[#d9e4e4] bg-white px-1 py-2 text-center text-[12px] font-semibold leading-tight text-[#082a2c] hover:border-[#f7931e] hover:text-[#b86308]"
+                >
+                  {item.label}
+                </a>
+              ) : (
+                <Link
+                  href={item.href}
+                  aria-current={item.active ? "page" : undefined}
+                  className={`flex min-h-11 items-center justify-center rounded-lg border bg-white px-1 py-2 text-center text-[12px] font-semibold leading-tight text-[#082a2c] hover:border-[#f7931e] hover:text-[#b86308] ${
+                    item.active ? "border-[#f7931e]" : "border-[#d9e4e4]"
+                  }`}
+                >
+                  {item.label}
+                </Link>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </>
   );
 }

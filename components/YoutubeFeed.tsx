@@ -1,29 +1,107 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import Image from 'next/image';
-import type { Lang, YoutubeVideo } from '@/types';
-import { UI_TEXT } from '@/lib/i18n';
-import LoadingSpinner from './LoadingSpinner';
+import { useState, useEffect } from "react";
+import Image from "next/image";
+import type { Lang, YoutubeVideo } from "@/types";
+import { UI_TEXT } from "@/lib/i18n";
+import LoadingSpinner from "./LoadingSpinner";
 
 interface YoutubeFeedProps {
   lang: Lang;
+  layout?: "default" | "home";
+  initialVideos?: YoutubeVideo[];
+}
+
+const HOME_COPY: Record<Lang, { title: string; empty: string }> = {
+  "zh-hk": { title: "最新比賽影片", empty: "暫時未有影片" },
+  "zh-cn": { title: "最新比赛视频", empty: "暂时未有视频" },
+  en: { title: "Match videos", empty: "No match videos yet" },
+};
+
+const CHANNEL = "https://www.youtube.com/@BNCChampion";
+
+function HomeTile({ video }: { video: YoutubeVideo }) {
+  return (
+    <a
+      href={video.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="block min-w-0 overflow-hidden rounded-lg border border-[#d9e4e4] bg-white text-[#082a2c] hover:border-[#f7931e]"
+    >
+      <div className="relative aspect-video bg-[#f0f4f4]">
+        <Image
+          src={video.thumbnail}
+          alt={video.title}
+          fill
+          className="object-cover"
+          unoptimized
+          sizes="(min-width: 1280px) 25vw, 100vw"
+        />
+      </div>
+      <p className="p-3 text-sm font-semibold leading-snug">{video.title}</p>
+    </a>
+  );
 }
 
 /** YouTube 最新影片区块 */
-export default function YoutubeFeed({ lang }: YoutubeFeedProps) {
+export default function YoutubeFeed({ lang, layout = "default", initialVideos }: YoutubeFeedProps) {
   const t = UI_TEXT[lang];
-  const [videos, setVideos] = useState<YoutubeVideo[]>([]);
-  const [loading, setLoading] = useState(true);
+  const supplied = initialVideos !== undefined;
+  const [videos, setVideos] = useState<YoutubeVideo[]>(initialVideos ?? []);
+  const [loading, setLoading] = useState(!supplied);
   const [error, setError] = useState(false);
 
   useEffect(() => {
-    fetch('/api/youtube')
+    if (supplied) return;
+    let cancelled = false;
+    fetch("/api/youtube")
       .then((res) => (res.ok ? res.json() : Promise.reject()))
-      .then((data) => setVideos(data.videos ?? []))
-      .catch(() => setError(true))
-      .finally(() => setLoading(false));
-  }, []);
+      .then((data) => {
+        if (!cancelled) setVideos(data.videos ?? []);
+      })
+      .catch(() => {
+        if (!cancelled) setError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [supplied]);
+
+  if (layout === "home") {
+    const copy = HOME_COPY[lang];
+    const shown = videos.slice(0, 4);
+    const secondary = shown.slice(1, 3);
+    const fourth = shown[3];
+    return (
+      <section id="videos" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-4 sm:px-6">
+        <h2 className="mb-3 font-heading text-xl font-bold text-[#082a2c]">{copy.title}</h2>
+        {shown.length === 0 ? (
+          <a href={CHANNEL} className="text-sm font-semibold text-[#b86308] hover:underline">
+            {copy.empty}
+          </a>
+        ) : (
+          <div className="flex flex-col gap-3 xl:grid xl:grid-cols-4 xl:items-start">
+            <HomeTile video={shown[0]} />
+            {secondary.length > 0 ? (
+              <div className="grid grid-cols-2 gap-3 xl:contents">
+                {secondary.map((video) => (
+                  <HomeTile key={video.id} video={video} />
+                ))}
+              </div>
+            ) : null}
+            {fourth ? (
+              <div className="hidden xl:block">
+                <HomeTile video={fourth} />
+              </div>
+            ) : null}
+          </div>
+        )}
+      </section>
+    );
+  }
 
   return (
     <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -37,7 +115,7 @@ export default function YoutubeFeed({ lang }: YoutubeFeedProps) {
         <div className="card text-center text-gray-500 py-12">
           <p>{t.noVideos}</p>
           <a
-            href="https://www.youtube.com/@BNCChampion"
+            href={CHANNEL}
             target="_blank"
             rel="noopener noreferrer"
             className="mt-3 inline-block text-orange font-semibold"

@@ -4,7 +4,6 @@ import { saveOrder } from '@/lib/ledger';
 
 export const dynamic = 'force-dynamic';
 
-/** 示範結帳：重新計算示例售價並記下訂單，不呼叫任何支付。 */
 export async function POST(request: Request) {
   let body: unknown;
   try {
@@ -19,8 +18,11 @@ export async function POST(request: Request) {
   }
 
   try {
-    const order = await saveOrder(built.order);
-    return NextResponse.json({ order });
+    const saved = await saveOrder(built.order);
+    if (!saved.ok) {
+      return NextResponse.json({ error: saved.error }, { status: 409 });
+    }
+    return NextResponse.json({ order: saved.order });
   } catch {
     return NextResponse.json({ error: 'store_unavailable' }, { status: 503 });
   }
