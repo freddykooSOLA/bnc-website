@@ -6,6 +6,7 @@ import { generatePageMetadata, generateJsonLd } from '@/lib/seo';
 import type { Lang } from '@/types';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
+import ShellNav from '@/components/ShellNav';
 import SessionProvider from '@/components/SessionProvider';
 
 interface LangLayoutProps {
@@ -50,8 +51,9 @@ export default async function LangLayout({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <SessionProvider>
-        <div className="flex flex-col min-h-screen">
+        <div className="flex min-h-screen flex-col pb-[calc(4rem+1px+env(safe-area-inset-bottom))] xl:pb-0 xl:pl-44">
           <Header lang={lang} config={config} />
+          <ShellNav lang={lang} />
           <main className="flex-1">{children}</main>
           <Footer lang={lang} config={config} />
         </div>

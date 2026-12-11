@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
+import { HOME_NAV, homeNavHref } from '@/lib/home-nav';
 import type { Lang, SiteConfig } from '@/types';
 
 interface FooterProps {
@@ -53,6 +54,14 @@ export default function Footer({ lang, config }: FooterProps) {
             <Link href={`/${lang}/about`} className="text-sm text-white/80 hover:text-[#f7931e] hover:underline">
               {config.nav.about[lang]}
             </Link>
+            <a
+              href={homeNavHref('kit', lang, false)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 block text-sm text-white/80 hover:text-[#f7931e] hover:underline"
+            >
+              {HOME_NAV[lang].kit}
+            </a>
             <p className="text-white/70 text-sm mt-1">
               {config.footer.copyright[lang]}
             </p>

@@ -80,7 +80,7 @@ export default function CompetitionPage({
           {competition.downloadPath ? (
             <a
               href={competition.downloadPath}
-              className="text-sm font-medium min-h-11 px-4 py-2 rounded-lg border border-gray-300 bg-white hover:border-border-orange text-primary text-center inline-flex items-center justify-center flex-1"
+              className="text-sm font-medium min-h-11 px-4 py-2 rounded-lg border border-gray-300 bg-white hover:border-orange text-primary text-center inline-flex items-center justify-center flex-1"
               download
             >
               {ui.downloadForm}

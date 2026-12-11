@@ -3,6 +3,7 @@ import { getConfig } from "@/lib/config";
 import type { Lang, SeasonData, YoutubeVideo } from "@/types";
 
 type SeasonPack = { ok: true; data: SeasonData } | { ok: false; data: null };
+import HomeFunctionGrid from "@/components/HomeFunctionGrid";
 import HomeUpcoming from "@/components/HomeUpcoming";
 import HomeLeaguePanels, { type HomeReportRow } from "@/components/HomeLeaguePanels";
 import YoutubeFeed from "@/components/YoutubeFeed";
@@ -81,6 +82,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
   return (
     <div className="overflow-x-clip bg-[#f0f4f4] text-[#082a2c]">
+      <HomeFunctionGrid lang={lang} />
       <HomeUpcoming lang={lang} />
       <HomeLeaguePanels
         lang={lang}

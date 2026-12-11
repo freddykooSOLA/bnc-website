@@ -25,6 +25,73 @@ export const HOME_NAV_ORDER: HomeNavKey[] = [
   'kit',
 ];
 
+/** 首頁八格。順序跟 BNC-019。商城只在底欄，團體服不佔這八格。 */
+export const HOME_TILES: HomeNavKey[] = [
+  'signup',
+  'matches',
+  'reports',
+  'table',
+  'videos',
+  'competitions',
+  'hall',
+  'account',
+];
+
+export type ShellKey = 'home' | 'competitions' | 'signup' | 'shop' | 'account';
+
+export const SHELL_ORDER: ShellKey[] = ['home', 'competitions', 'signup', 'shop', 'account'];
+
+export const SHELL_LABEL: Record<Lang, Record<ShellKey, string>> = {
+  'zh-hk': {
+    home: '首頁',
+    competitions: '賽事',
+    signup: '報名',
+    shop: '商城',
+    account: '會員',
+  },
+  'zh-cn': {
+    home: '首页',
+    competitions: '赛事',
+    signup: '报名',
+    shop: '商城',
+    account: '会员',
+  },
+  en: {
+    home: 'Home',
+    competitions: 'Competitions',
+    signup: 'Sign up',
+    shop: 'Shop',
+    account: 'Account',
+  },
+};
+
+export function shellHref(key: ShellKey, lang: Lang) {
+  switch (key) {
+    case 'home':
+      return `/${lang}`;
+    case 'competitions':
+      return `/${lang}/competitions`;
+    case 'signup':
+      return `/${lang}/events`;
+    case 'shop':
+      return `/${lang}/shop`;
+    case 'account':
+      return `/${lang}/account`;
+  }
+}
+
+export function shellActive(key: ShellKey, pathname: string, lang: Lang) {
+  if (key === 'home') return isHomePath(pathname, lang);
+  if (key === 'competitions') return pathname.startsWith(`/${lang}/competitions`);
+  if (key === 'signup') return pathname.startsWith(`/${lang}/events`);
+  if (key === 'shop') return pathname.startsWith(`/${lang}/shop`);
+  return (
+    pathname.startsWith(`/${lang}/account`) ||
+    pathname.startsWith(`/${lang}/my-registrations`) ||
+    pathname.startsWith(`/${lang}/my-teams`)
+  );
+}
+
 export const HOME_NAV: Record<Lang, Record<HomeNavKey, string>> = {
   'zh-hk': {
     signup: '報名活動',
