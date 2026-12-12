@@ -11,7 +11,7 @@ const SIGN_OUT: Record<Lang, string> = {
   en: "Sign out",
 };
 
-/** 頂欄會員狀態。未登入仍顯示「會員」，去帳戶頁。1280 左側已有會員，避免再重複一次。 */
+/** 頂欄會員狀態。未登入仍顯示「會員」，去帳戶頁。1280 頂欄文字已有會員，避免再重複一次。 */
 export default function MemberAuthNav({ lang }: { lang: Lang }) {
   const { data: session, status } = useSession();
   const accountLabel = HOME_NAV[lang].account;

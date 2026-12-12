@@ -88,7 +88,7 @@ function PlaceholderRows() {
   return (
     <div aria-busy="true" className="space-y-2">
       {Array.from({ length: 5 }, (_, index) => (
-        <div key={index} className="h-8 rounded bg-[#d9e4e4]" />
+        <div key={index} className="h-8 rounded bg-[#082a2c]/10" />
       ))}
     </div>
   );
@@ -145,12 +145,12 @@ export default function HomeLeaguePanels({
   return (
     <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <div className="grid items-start gap-8 xl:grid-cols-2 xl:gap-6">
-        <article className="min-w-0 rounded-lg border border-[#d9e4e4] bg-white p-4">
+        <article className="min-w-0 rounded-lg border border-[#082a2c]/15 bg-white p-4">
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 className="font-heading text-xl font-bold">{copy.reports}</h2>
             <Link
               href={`/${lang}/news`}
-              className="shrink-0 text-sm font-semibold text-[#b86308] hover:underline"
+              className="shrink-0 text-sm font-semibold text-[#082a2c] hover:underline"
             >
               {copy.allReports}
             </Link>
@@ -158,28 +158,28 @@ export default function HomeLeaguePanels({
           {reportsState === "loading" ? <PlaceholderRows /> : null}
           {reportsState === "error" ? (
             <div>
-              <p className="text-sm text-[#3e5254]">{copy.fail}</p>
+              <p className="text-sm text-[#082a2c]/70">{copy.fail}</p>
               <button
                 type="button"
                 onClick={() => reload(defaultLeagueId, true)}
-                className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[#f7931e] px-4 font-semibold text-[#082a2c] hover:bg-[#e07d0a]"
+                className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[#f7931e] px-4 font-semibold text-[#082a2c] hover:opacity-90"
               >
                 {copy.retry}
               </button>
             </div>
           ) : null}
           {reportsState === "ready" && reports.length === 0 ? (
-            <Link href={`/${lang}/news`} className="text-sm font-semibold text-[#b86308] hover:underline">
+            <Link href={`/${lang}/news`} className="text-sm font-semibold text-[#082a2c] hover:underline">
               {copy.noReports}
             </Link>
           ) : null}
           {reportsState === "ready" && reports.length > 0 ? (
             <ul>
               {reports.map((row) => (
-                <li key={row.id} className="border-b border-[#d9e4e4] last:border-b-0">
+                <li key={row.id} className="border-b border-[#082a2c]/15 last:border-b-0">
                   <Link
                     href={row.href}
-                    className="grid grid-cols-[4.75rem_minmax(0,1fr)_auto] items-baseline gap-2 py-2 text-sm text-[#082a2c] hover:text-[#b86308]"
+                    className="grid grid-cols-[4.75rem_minmax(0,1fr)_auto] items-baseline gap-2 py-2 text-sm text-[#082a2c] hover:underline"
                   >
                     <span>{row.date}</span>
                     <span className="min-w-0 break-words">
@@ -193,12 +193,12 @@ export default function HomeLeaguePanels({
           ) : null}
         </article>
 
-        <article id="standings" className="min-w-0 scroll-mt-16 rounded-lg border border-[#d9e4e4] bg-white p-4">
+        <article id="standings" className="min-w-0 scroll-mt-16 rounded-lg border border-[#082a2c]/15 bg-white p-4">
           <div className="mb-3 flex items-baseline justify-between gap-3">
             <h2 className="font-heading text-xl font-bold">{copy.standings}</h2>
             <Link
               href={`/${lang}/matches`}
-              className="shrink-0 text-sm font-semibold text-[#b86308] hover:underline"
+              className="shrink-0 text-sm font-semibold text-[#082a2c] hover:underline"
             >
               {copy.fullTable}
             </Link>
@@ -218,7 +218,7 @@ export default function HomeLeaguePanels({
                     className={`inline-flex min-h-11 items-center rounded-lg px-3 text-sm font-semibold ${
                       selected
                         ? "bg-[#082a2c] text-white"
-                        : "border border-[#d9e4e4] bg-white text-[#082a2c] hover:border-[#f7931e]"
+                        : "border border-[#082a2c]/15 bg-white text-[#082a2c] hover:border-[#f7931e]"
                     }`}
                   >
                     {league.season}
@@ -230,11 +230,11 @@ export default function HomeLeaguePanels({
           {tableState === "loading" ? <PlaceholderRows /> : null}
           {tableState === "error" ? (
             <div>
-              <p className="text-sm text-[#3e5254]">{copy.fail}</p>
+              <p className="text-sm text-[#082a2c]/70">{copy.fail}</p>
               <button
                 type="button"
                 onClick={() => reload(selectedId, false)}
-                className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[#f7931e] px-4 font-semibold text-[#082a2c] hover:bg-[#e07d0a]"
+                className="mt-3 inline-flex min-h-11 items-center rounded-lg bg-[#f7931e] px-4 font-semibold text-[#082a2c] hover:opacity-90"
               >
                 {copy.retry}
               </button>

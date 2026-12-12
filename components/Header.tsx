@@ -3,7 +3,9 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useState } from "react";
+import { usePathname } from "next/navigation";
 import type { Lang, SiteConfig } from "@/types";
+import { SHELL_LABEL, SHELL_ORDER, shellActive, shellHref } from "@/lib/home-nav";
 import LanguageSwitcher from "./LanguageSwitcher";
 import MemberAuthNav from "./MemberAuthNav";
 
@@ -12,9 +14,16 @@ interface HeaderProps {
   config: SiteConfig;
 }
 
-/** 頂欄只留標誌、語言、會員。導航在底欄，1280 起改左側。 */
+const NAV_LABEL: Record<Lang, string> = {
+  "zh-hk": "主要",
+  "zh-cn": "主要",
+  en: "Main",
+};
+
+/** 頂欄：標誌、語言、會員。1280 起同一五個去向改成安靜的文字，不設左欄。 */
 export default function Header({ lang, config }: HeaderProps) {
   const [logoError, setLogoError] = useState(false);
+  const pathname = usePathname() || `/${lang}`;
 
   return (
     <header className="sticky top-0 z-50 h-14 bg-[#082a2c] text-white">
@@ -31,13 +40,32 @@ export default function Header({ lang, config }: HeaderProps) {
                 onError={() => setLogoError(true)}
               />
             ) : (
-              <span className="text-sm font-bold text-[#f7931e]">BNC</span>
+              <span className="text-sm font-semibold text-[#f7931e]">BNC</span>
             )}
           </span>
-          <span className="hidden truncate font-heading text-sm font-bold sm:block">
+          <span className="hidden truncate font-heading text-sm font-semibold sm:block xl:max-w-[9rem]">
             {config.siteName[lang]}
           </span>
         </Link>
+
+        <nav aria-label={NAV_LABEL[lang]} className="ml-2 hidden min-w-0 items-center gap-1 xl:flex">
+          {SHELL_ORDER.map((key) => {
+            const active = shellActive(key, pathname, lang);
+            return (
+              <Link
+                key={key}
+                href={shellHref(key, lang)}
+                aria-current={active ? "page" : undefined}
+                className={`inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e] ${
+                  active ? "text-white" : "text-white/80 hover:text-white"
+                }`}
+              >
+                {active ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f7931e]" aria-hidden /> : null}
+                {SHELL_LABEL[lang][key]}
+              </Link>
+            );
+          })}
+        </nav>
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <LanguageSwitcher lang={lang} />

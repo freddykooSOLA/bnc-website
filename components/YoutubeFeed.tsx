@@ -26,7 +26,7 @@ function HomeTile({ video }: { video: YoutubeVideo }) {
       href={video.url}
       target="_blank"
       rel="noopener noreferrer"
-      className="block min-w-0 overflow-hidden rounded-lg border border-[#d9e4e4] bg-white text-[#082a2c] hover:border-[#f7931e]"
+      className="block min-w-0 overflow-hidden rounded-xl border border-[#082a2c]/15 bg-[#ffffff] text-[#082a2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
     >
       <div className="relative aspect-video bg-[#f0f4f4]">
         <Image
@@ -79,7 +79,7 @@ export default function YoutubeFeed({ lang, layout = "default", initialVideos }:
       <section id="videos" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-4 sm:px-6">
         <h2 className="mb-3 font-heading text-xl font-bold text-[#082a2c]">{copy.title}</h2>
         {shown.length === 0 ? (
-          <a href={CHANNEL} className="text-sm font-semibold text-[#b86308] hover:underline">
+          <a href={CHANNEL} className="text-sm font-semibold text-[#082a2c] underline">
             {copy.empty}
           </a>
         ) : (

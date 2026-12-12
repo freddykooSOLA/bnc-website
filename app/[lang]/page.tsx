@@ -3,7 +3,6 @@ import { getConfig } from "@/lib/config";
 import type { Lang, SeasonData, YoutubeVideo } from "@/types";
 
 type SeasonPack = { ok: true; data: SeasonData } | { ok: false; data: null };
-import HomeFunctionGrid from "@/components/HomeFunctionGrid";
 import HomeUpcoming from "@/components/HomeUpcoming";
 import HomeLeaguePanels, { type HomeReportRow } from "@/components/HomeLeaguePanels";
 import YoutubeFeed from "@/components/YoutubeFeed";
@@ -14,6 +13,7 @@ import { fetchLatestVideos } from "@/lib/youtube";
 
 interface HomePageProps {
   params: { lang: string };
+  searchParams?: { q?: string | string[] };
 }
 
 export const dynamic = "force-dynamic";
@@ -55,9 +55,15 @@ function reportRows(data: SeasonData, lang: Lang, leagueId: string): HomeReportR
     }));
 }
 
-/** 首頁：功能在頂欄，接著是下一場活動單。 */
-export default async function HomePage({ params }: HomePageProps) {
+function firstQuery(value: string | string[] | undefined) {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return (raw ?? "").trim().slice(0, 80);
+}
+
+/** 首頁：本週培康波聚在第一屏，搜尋和報名在上面。 */
+export default async function HomePage({ params, searchParams }: HomePageProps) {
   const lang = params.lang as Lang;
+  const query = firstQuery(searchParams?.q);
   const config = getConfig();
   const leagues = config.matches.leagues;
   const defaultLeague =
@@ -82,8 +88,7 @@ export default async function HomePage({ params }: HomePageProps) {
 
   return (
     <div className="overflow-x-clip bg-[#f0f4f4] text-[#082a2c]">
-      <HomeFunctionGrid lang={lang} />
-      <HomeUpcoming lang={lang} />
+      <HomeUpcoming lang={lang} query={query} />
       <HomeLeaguePanels
         lang={lang}
         leagues={leagues.map((league) => ({ id: league.id, season: league.season }))}
@@ -101,11 +106,11 @@ export default async function HomePage({ params }: HomePageProps) {
               <li key={competition.slug}>
                 <Link
                   href={competitionDetailPath(competition.slug, lang)}
-                  className="block rounded-lg border border-[#d9e4e4] bg-white p-4 text-[#082a2c] hover:border-[#f7931e]"
+                  className="block rounded-xl border border-[#082a2c]/15 bg-[#ffffff] p-4 text-[#082a2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
                 >
-                  <p className="text-sm font-semibold text-[#b86308]">{competition.shortTitle[lang]}</p>
-                  <p className="mt-1 font-heading text-lg font-bold leading-snug">{competition.title[lang]}</p>
-                  <p className="mt-2 text-sm text-[#3e5254]">
+                  <p className="text-sm font-medium text-[#082a2c]">{competition.shortTitle[lang]}</p>
+                  <p className="mt-1 font-heading text-lg font-semibold leading-snug">{competition.title[lang]}</p>
+                  <p className="mt-2 text-sm text-[#082a2c]/70">
                     {competition.dateRange[lang]} · {competition.schedule[lang]}
                   </p>
                 </Link>

@@ -12,12 +12,12 @@ const NAV_LABEL: Record<Lang, string> = {
   en: "Main",
 };
 
-function Icon({ name }: { name: ShellKey }) {
+function Icon({ name, active }: { name: ShellKey; active: boolean }) {
   const common = {
     viewBox: "0 0 24 24",
-    fill: "none",
+    fill: active ? "currentColor" : "none",
     stroke: "currentColor",
-    strokeWidth: 1.75,
+    strokeWidth: active ? 1.25 : 1.75,
     strokeLinecap: "round" as const,
     strokeLinejoin: "round" as const,
     className: "h-5 w-5 shrink-0",
@@ -58,70 +58,35 @@ function Icon({ name }: { name: ShellKey }) {
   return <svg {...common}>{paths[name]}</svg>;
 }
 
-function Item({
-  lang,
-  itemKey,
-  pathname,
-  wide,
-}: {
-  lang: Lang;
-  itemKey: ShellKey;
-  pathname: string;
-  wide: boolean;
-}) {
-  const active = shellActive(itemKey, pathname, lang);
-  const label = SHELL_LABEL[lang][itemKey];
-  return (
-    <Link
-      href={shellHref(itemKey, lang)}
-      aria-current={active ? "page" : undefined}
-      className={
-        wide
-          ? `flex min-h-11 items-center gap-3 rounded-lg px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e] ${
-              active ? "bg-[#f7931e] text-[#082a2c]" : "text-[#3e5254] hover:bg-[#f0f4f4]"
-            }`
-          : `flex h-16 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[11px] font-semibold leading-tight focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#f7931e] ${
-              active ? "bg-[#f7931e] text-[#082a2c]" : "text-[#3e5254]"
-            }`
-      }
-    >
-      <Icon name={itemKey} />
-      <span className={wide ? "truncate" : "max-w-full"}>{label}</span>
-    </Link>
-  );
-}
-
-/** 手機底欄；1280 起同一五個去向改到左側。 */
+/** 手機淺色底欄。當前項是實心橙色圖示，整格不塗品牌色。1280 由頂欄文字導航，不設左欄。 */
 export default function ShellNav({ lang }: { lang: Lang }) {
   const pathname = usePathname() || `/${lang}`;
 
   return (
-    <>
-      <nav
-        aria-label={NAV_LABEL[lang]}
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-[#d9e4e4] bg-white xl:hidden"
-        style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
-      >
-        <ul className="grid grid-cols-5">
-          {SHELL_ORDER.map((key) => (
+    <nav
+      aria-label={NAV_LABEL[lang]}
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[#082a2c]/15 bg-[#ffffff] xl:hidden"
+      style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
+    >
+      <ul className="grid grid-cols-5">
+        {SHELL_ORDER.map((key) => {
+          const active = shellActive(key, pathname, lang);
+          return (
             <li key={key} className="min-w-0">
-              <Item lang={lang} itemKey={key} pathname={pathname} wide={false} />
+              <Link
+                href={shellHref(key, lang)}
+                aria-current={active ? "page" : undefined}
+                className="flex h-16 flex-col items-center justify-center gap-0.5 px-0.5 text-center text-[11px] font-medium leading-tight text-[#082a2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#f7931e]"
+              >
+                <span className={active ? "text-[#f7931e]" : "text-[#082a2c]"}>
+                  <Icon name={key} active={active} />
+                </span>
+                <span className="max-w-full">{SHELL_LABEL[lang][key]}</span>
+              </Link>
             </li>
-          ))}
-        </ul>
-      </nav>
-      <nav
-        aria-label={NAV_LABEL[lang]}
-        className="fixed inset-y-0 left-0 z-40 hidden w-44 flex-col border-r border-[#d9e4e4] bg-white px-3 py-4 xl:flex"
-      >
-        <ul className="flex flex-col gap-1">
-          {SHELL_ORDER.map((key) => (
-            <li key={key}>
-              <Item lang={lang} itemKey={key} pathname={pathname} wide />
-            </li>
-          ))}
-        </ul>
-      </nav>
-    </>
+          );
+        })}
+      </ul>
+    </nav>
   );
 }
