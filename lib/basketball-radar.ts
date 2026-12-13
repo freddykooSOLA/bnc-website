@@ -5,12 +5,12 @@ export type RadarAxis = 'PTS' | 'REB' | 'AST' | 'STL' | 'BLK' | '3PM';
 export const RADAR_AXES: RadarAxis[] = ['PTS', 'REB', 'AST', 'STL', 'BLK', '3PM'];
 
 export const RADAR_LABEL: Record<RadarAxis, Record<'zh-hk' | 'zh-cn' | 'en', string>> = {
-  PTS: { 'zh-hk': '得分', 'zh-cn': '得分', en: 'PTS' },
-  REB: { 'zh-hk': '籃板', 'zh-cn': '篮板', en: 'REB' },
-  AST: { 'zh-hk': '助攻', 'zh-cn': '助攻', en: 'AST' },
-  STL: { 'zh-hk': '抄截', 'zh-cn': '抄截', en: 'STL' },
-  BLK: { 'zh-hk': '封阻', 'zh-cn': '封阻', en: 'BLK' },
-  '3PM': { 'zh-hk': '三分命中', 'zh-cn': '三分命中', en: '3PM' },
+  PTS: { 'zh-hk': '射球', 'zh-cn': '射球', en: 'Shooting' },
+  REB: { 'zh-hk': '籃板', 'zh-cn': '篮板', en: 'Rebounds' },
+  AST: { 'zh-hk': '助攻', 'zh-cn': '助攻', en: 'Assists' },
+  STL: { 'zh-hk': '搶截', 'zh-cn': '抢截', en: 'Steals' },
+  BLK: { 'zh-hk': '封阻', 'zh-cn': '封阻', en: 'Blocks' },
+  '3PM': { 'zh-hk': '三分', 'zh-cn': '三分', en: '3PT' },
 };
 
 function perGame(player: PlayerSeasonStats, axis: RadarAxis): number {

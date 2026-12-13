@@ -12,15 +12,25 @@ interface YoutubeFeedProps {
   initialVideos?: YoutubeVideo[];
 }
 
-const HOME_COPY: Record<Lang, { title: string; empty: string }> = {
-  "zh-hk": { title: "最新比賽影片", empty: "暫時未有影片" },
-  "zh-cn": { title: "最新比赛视频", empty: "暂时未有视频" },
-  en: { title: "Match videos", empty: "No match videos yet" },
+const HOME_COPY: Record<Lang, { title: string; empty: string; info: string }> = {
+  "zh-hk": { title: "最新比賽影片", empty: "暫時未有影片", info: "比賽資訊" },
+  "zh-cn": { title: "最新比赛视频", empty: "暂时未有视频", info: "比赛资讯" },
+  en: { title: "Match videos", empty: "No match videos yet", info: "Match info" },
 };
 
 const CHANNEL = "https://www.youtube.com/@BNCChampion";
 
-function HomeTile({ video }: { video: YoutubeVideo }) {
+function matchWhen(iso: string, lang: Lang): string {
+  if (!iso || Number.isNaN(Date.parse(iso))) return "";
+  return new Date(iso).toLocaleDateString(lang, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+}
+
+function HomeTile({ video, lang }: { video: YoutubeVideo; lang: Lang }) {
+  const when = matchWhen(video.publishedAt, lang);
   return (
     <a
       href={video.url}
@@ -38,7 +48,14 @@ function HomeTile({ video }: { video: YoutubeVideo }) {
           sizes="(min-width: 1280px) 25vw, 100vw"
         />
       </div>
-      <p className="p-3 text-sm font-semibold leading-snug">{video.title}</p>
+      <div className="space-y-1 p-3">
+        <p className="text-sm font-semibold leading-snug">{video.title}</p>
+        {when ? (
+          <p className="text-xs text-[#3e5254]">
+            {HOME_COPY[lang].info} · {when}
+          </p>
+        ) : null}
+      </div>
     </a>
   );
 }
@@ -73,8 +90,6 @@ export default function YoutubeFeed({ lang, layout = "default", initialVideos }:
   if (layout === "home") {
     const copy = HOME_COPY[lang];
     const shown = videos.slice(0, 4);
-    const secondary = shown.slice(1, 3);
-    const fourth = shown[3];
     return (
       <section id="videos" className="mx-auto max-w-7xl scroll-mt-16 px-4 py-4 sm:px-6">
         <h2 className="mb-3 font-heading text-xl font-bold text-[#082a2c]">{copy.title}</h2>
@@ -83,20 +98,10 @@ export default function YoutubeFeed({ lang, layout = "default", initialVideos }:
             {copy.empty}
           </a>
         ) : (
-          <div className="flex flex-col gap-3 xl:grid xl:grid-cols-4 xl:items-start">
-            <HomeTile video={shown[0]} />
-            {secondary.length > 0 ? (
-              <div className="grid grid-cols-2 gap-3 xl:contents">
-                {secondary.map((video) => (
-                  <HomeTile key={video.id} video={video} />
-                ))}
-              </div>
-            ) : null}
-            {fourth ? (
-              <div className="hidden xl:block">
-                <HomeTile video={fourth} />
-              </div>
-            ) : null}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {shown.map((video) => (
+              <HomeTile key={video.id} video={video} lang={lang} />
+            ))}
           </div>
         )}
       </section>

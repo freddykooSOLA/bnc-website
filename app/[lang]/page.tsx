@@ -88,7 +88,9 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
 
   return (
     <div className="overflow-x-clip bg-[#f0f4f4] text-[#082a2c]">
+      {/* Hero → 功能鍵 → 活動橫 4 → 最新比賽影片（含比賽資訊） */}
       <HomeUpcoming lang={lang} query={query} />
+      <YoutubeFeed lang={lang} layout="home" initialVideos={videos} />
       <HomeLeaguePanels
         lang={lang}
         leagues={leagues.map((league) => ({ id: league.id, season: league.season }))}
@@ -97,7 +99,6 @@ export default async function HomePage({ params, searchParams }: HomePageProps) 
         initialStandings={seasonPack.data?.standings ?? []}
         initialReports={reports}
       />
-      <YoutubeFeed lang={lang} layout="home" initialVideos={videos} />
       {competitions.length > 0 ? (
         <section className="mx-auto max-w-7xl px-4 pb-10 sm:px-6">
           <h2 className="mb-3 font-heading text-xl font-bold">{COMP_TITLE[lang]}</h2>
