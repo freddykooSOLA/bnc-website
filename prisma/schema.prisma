@@ -30,6 +30,7 @@ model Member {
   teamsCreated          Team[]            @relation("TeamCreator")
   teamMemberships       TeamMembership[]
   playerLinks           PlayerLink[]
+  passport              MemberPassport?
 }
 
 enum MemberRoleType {
@@ -283,6 +284,20 @@ model PointLedger {
   createdAt DateTime @default(now())
 
   @@index([memberId, createdAt])
+}
+
+/// One row per member. Self-filled results stay off public player pages.
+model MemberPassport {
+  memberId       String   @id
+  matches        Json     @default("[]")
+  schools        Json     @default("[]")
+  coachCert      Json     @default("{}")
+  refereeCert    Json     @default("{}")
+  basketballSelf Json     @default("{}")
+  athleticSelf   Json     @default("{}")
+  updatedAt      DateTime @updatedAt
+
+  member Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
 }
 
 /// Synced from public ScoreLab season / team pages (BNC-017 B3).

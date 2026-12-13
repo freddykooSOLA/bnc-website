@@ -8,6 +8,8 @@ import { isValidLang } from '@/lib/i18n';
 import { generatePageMetadata } from '@/lib/seo';
 import { loadMemberAccount, ROLE_LABEL } from '@/lib/member-account';
 import PlayerLinkSection from '@/components/PlayerLinkSection';
+import MemberPassportPanel from '@/components/MemberPassportPanel';
+import { loadMemberPassportView } from '@/lib/member-passport';
 import { databaseEnabled, prisma } from '@/lib/prisma';
 import type { Lang } from '@/types';
 import type { MemberRoleType } from '@prisma/client';
@@ -111,6 +113,7 @@ export default async function AccountPage({ params }: { params: { lang: string }
   }
 
   const account = databaseEnabled() ? await loadMemberAccount(session.user.id) : null;
+  const passport = await loadMemberPassportView(session.user.id);
 
   const follows =
     databaseEnabled()
@@ -124,12 +127,16 @@ export default async function AccountPage({ params }: { params: { lang: string }
     account && account.roles.length > 0 ? account.roles : [];
 
   return (
-    <div className="bg-light-bg min-h-[50vh]">
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-8">
-        <h1 className="font-heading text-3xl font-bold text-primary">{copy.title}</h1>
-        <p className="text-sm text-gray-600">
-          {session.user.name || session.user.email}
-        </p>
+    <div className="min-h-[50vh] overflow-x-hidden bg-light-bg">
+      <div className="mx-auto max-w-5xl space-y-8 px-4 pb-12 pt-4 sm:px-6 lg:px-8">
+        <MemberPassportPanel
+          lang={lang}
+          name={session.user.name || session.user.email || ''}
+          points={passport.points}
+          data={passport.data}
+          hasApprovedStats={passport.hasApprovedStats}
+          dbReady={passport.dbReady}
+        />
 
         <section className="card space-y-2">
           <h2 className="font-heading text-lg font-bold text-primary">{copy.roles}</h2>
