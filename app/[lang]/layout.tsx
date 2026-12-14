@@ -43,9 +43,9 @@ export default async function LangLayout({
   return (
     <>
       <link rel="icon" href={config.favicon} type="image/png" sizes="32x32" />
-      <link rel="icon" href={config.favicon} type="image/png" sizes="192x192" />
+      <link rel="icon" href="/icons/icon-192.png" type="image/png" sizes="192x192" />
       <link rel="shortcut icon" href={config.favicon} type="image/png" />
-      <link rel="apple-touch-icon" href={config.favicon} />
+      <link rel="apple-touch-icon" href="/icons/icon-192.png" />
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
