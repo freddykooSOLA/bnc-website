@@ -59,7 +59,7 @@ function haystack(event: LeagueEvent, lang: Lang) {
     .toLowerCase();
 }
 
-/** Home shell: Hero → function tiles → 4 event cards in a row. */
+/** Home: Hero first → function tiles → 4 event cards. Search sits under hero, not above. */
 export default async function HomeUpcoming({ lang, query = "" }: { lang: Lang; query?: string }) {
   const copy = COPY[lang];
   const needle = query.trim().toLowerCase();
@@ -84,16 +84,63 @@ export default async function HomeUpcoming({ lang, query = "" }: { lang: Lang; q
 
   return (
     <section className="mx-auto max-w-7xl px-4 pb-2 pt-3 sm:px-6">
-      <form action={`/${lang}`} method="get" className="flex items-center gap-2" role="search">
+      {/* 1. Hero — first screen job */}
+      <div>
         {featured ? (
+          <div className="overflow-hidden rounded-2xl bg-[#082a2c] text-white">
+            <Link
+              href={featuredHref}
+              className="block focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+            >
+              <span className="relative block h-48 w-full sm:h-56 xl:h-72">
+                <Image
+                  src={COURT}
+                  alt=""
+                  fill
+                  priority
+                  sizes="(min-width: 1280px) 1200px, 100vw"
+                  className="object-cover object-[center_42%]"
+                />
+                <span className="absolute inset-0 bg-gradient-to-t from-[#082a2c] via-[#082a2c]/35 to-transparent" />
+                <span className="absolute bottom-0 left-0 right-0 p-4 sm:p-5">
+                  <span className="flex items-end justify-between gap-3">
+                    <span className="font-heading text-5xl font-semibold leading-none tabular-nums sm:text-6xl">
+                      {eventSlipClock(featured.startsAt).date}
+                    </span>
+                    <span className="pb-1 text-sm tabular-nums">{eventSlipClock(featured.startsAt).time}</span>
+                  </span>
+                  <h1 className="mt-3 font-heading text-xl font-semibold leading-snug sm:text-2xl">
+                    {featured.title[lang]}
+                  </h1>
+                  <span className="mt-2 block text-sm text-white/90">{featured.location[lang]}</span>
+                </span>
+              </span>
+            </Link>
+            <div className="flex flex-wrap items-center gap-3 border-t border-white/10 px-4 py-3 sm:px-5">
+              <span className="min-w-0 flex-1 text-sm text-white/80">{featured.feeNote[lang]}</span>
+              {metaBySlug.get(featured.slug)?.capacity ? (
+                <span className="text-sm text-white/70">{metaBySlug.get(featured.slug)?.capacity}</span>
+              ) : null}
+              <Link
+                href={featuredHref}
+                className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-[#f7931e] px-4 text-sm font-semibold text-[#082a2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+              >
+                {actionLabel}
+              </Link>
+            </div>
+          </div>
+        ) : (
           <Link
-            href={featuredHref}
-            title={featured.location[lang]}
-            className="flex h-11 w-[5em] shrink-0 items-center overflow-hidden text-xs font-medium leading-4 text-[#082a2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e] xl:w-auto xl:max-w-[12rem] xl:text-sm"
+            href={`/${lang}/events`}
+            className="block rounded-2xl bg-[#082a2c] p-4 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
           >
-            <span className="line-clamp-2 w-full xl:truncate">{featured.location[lang]}</span>
+            <h1 className="font-heading text-2xl font-semibold">{copy.empty}</h1>
           </Link>
-        ) : null}
+        )}
+      </div>
+
+      {/* Search under hero */}
+      <form action={`/${lang}`} method="get" className="mt-3 flex items-center gap-2" role="search">
         <label className="sr-only" htmlFor="home-q">
           {copy.searchLabel}
         </label>
@@ -106,69 +153,20 @@ export default async function HomeUpcoming({ lang, query = "" }: { lang: Lang; q
           autoComplete="off"
           className="h-11 min-w-0 flex-1 rounded-lg border border-[#082a2c]/20 bg-[#ffffff] px-3 text-base text-[#082a2c] outline-none focus:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#f7931e]"
         />
-        <button type="submit" className="sr-only">
+        <button
+          type="submit"
+          className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg border border-[#082a2c]/20 bg-white px-3 text-sm font-medium text-[#082a2c]"
+        >
           {copy.searchLabel}
         </button>
-        <Link
-          href={featuredHref}
-          className="inline-flex h-11 shrink-0 items-center justify-center rounded-lg bg-[#f7931e] px-3 text-sm font-semibold text-[#082a2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#082a2c]"
-        >
-          {actionLabel}
-        </Link>
       </form>
-
-      {/* 1. Hero */}
-      <div className="mt-3">
-        {featured ? (
-          <Link
-            href={featuredHref}
-            className="block overflow-hidden rounded-2xl bg-[#082a2c] text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
-          >
-            <span className="relative block h-40 w-full sm:h-52 xl:h-64">
-              <Image
-                src={COURT}
-                alt=""
-                fill
-                priority
-                sizes="(min-width: 1280px) 1200px, 100vw"
-                className="object-cover object-[center_42%]"
-              />
-            </span>
-            <span className="block px-4 pb-4 pt-4">
-              <span className="flex items-end justify-between gap-3">
-                <span className="font-heading text-5xl font-semibold leading-none tabular-nums">
-                  {eventSlipClock(featured.startsAt).date}
-                </span>
-                <span className="pb-1 text-sm tabular-nums">{eventSlipClock(featured.startsAt).time}</span>
-              </span>
-              <h1 className="mt-3 font-heading text-xl font-semibold leading-snug xl:text-2xl">
-                {featured.title[lang]}
-              </h1>
-              <span className="mt-2 block text-sm">{featured.location[lang]}</span>
-              <span className="mt-1 block text-sm text-white/80">{featured.feeNote[lang]}</span>
-              {metaBySlug.get(featured.slug)?.capacity ? (
-                <span className="mt-1 block text-sm text-white/80">
-                  {metaBySlug.get(featured.slug)?.capacity}
-                </span>
-              ) : null}
-            </span>
-          </Link>
-        ) : (
-          <Link
-            href={`/${lang}/events`}
-            className="block rounded-2xl bg-[#082a2c] p-4 text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
-          >
-            <h1 className="font-heading text-2xl font-semibold">{copy.empty}</h1>
-          </Link>
-        )}
-      </div>
 
       {/* 2. Function tiles */}
       <div className="mt-4">
         <HomeFunctionGrid lang={lang} query={query} />
       </div>
 
-      {/* 3. Events — horizontal 4 */}
+      {/* 3. Events — always 4 across on desktop, 2×2 on phone */}
       <div className="mt-5">
         <div className="flex items-end justify-between gap-3">
           <h2 className="font-heading text-xl font-semibold text-[#082a2c]">{copy.events}</h2>
@@ -184,9 +182,9 @@ export default async function HomeUpcoming({ lang, query = "" }: { lang: Lang; q
                 <li key={event.slug} className="min-w-0">
                   <Link
                     href={`/${lang}/events/${event.slug}`}
-                    className="block h-full overflow-hidden rounded-xl border border-[#d7e2e3] bg-[#ffffff] text-[#082a2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                    className="flex h-full flex-col overflow-hidden rounded-xl border border-[#d7e2e3] bg-[#ffffff] text-[#082a2c] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
                   >
-                    <span className="relative block h-24 w-full">
+                    <span className="relative block aspect-[4/3] w-full">
                       <Image
                         src={COURT}
                         alt=""
@@ -196,16 +194,14 @@ export default async function HomeUpcoming({ lang, query = "" }: { lang: Lang; q
                         style={{ objectPosition: index % 2 === 0 ? "22% 36%" : "78% 60%" }}
                       />
                     </span>
-                    <span className="block px-3 pb-3 pt-2">
-                      <span className="block font-heading text-2xl font-semibold leading-none tabular-nums">
+                    <span className="flex flex-1 flex-col px-3 pb-3 pt-2">
+                      <span className="font-heading text-2xl font-semibold leading-none tabular-nums">
                         {clock.date}
                       </span>
-                      <span className="mt-2 line-clamp-2 block text-sm leading-snug">
+                      <span className="mt-2 line-clamp-2 text-sm font-medium leading-snug">
                         {event.title[lang]}
                       </span>
-                      <span className="mt-1 block truncate text-xs text-[#3e5254]">
-                        {event.location[lang]}
-                      </span>
+                      <span className="mt-1 truncate text-xs text-[#3e5254]">{event.location[lang]}</span>
                     </span>
                   </Link>
                 </li>
