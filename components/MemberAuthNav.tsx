@@ -20,7 +20,7 @@ export default function MemberAuthNav({ lang }: { lang: Lang }) {
     return (
       <Link
         href={`/${lang}/account`}
-        className="inline-flex min-h-11 items-center whitespace-nowrap px-1 text-sm font-semibold text-white hover:text-[#f7931e] xl:hidden"
+        className="inline-flex min-h-11 items-center whitespace-nowrap px-1 text-sm font-semibold text-[#082a2c] hover:text-[#f7931e] xl:hidden"
       >
         {accountLabel}
       </Link>
@@ -33,7 +33,7 @@ export default function MemberAuthNav({ lang }: { lang: Lang }) {
     <div className="flex items-center gap-1">
       <Link
         href={`/${lang}/account`}
-        className="inline-flex min-h-11 max-w-[5rem] items-center truncate text-xs font-semibold text-white hover:text-[#f7931e]"
+        className="inline-flex min-h-11 max-w-[5rem] items-center truncate text-xs font-semibold text-[#082a2c] hover:text-[#f7931e]"
         title={label}
       >
         {label}
@@ -41,7 +41,7 @@ export default function MemberAuthNav({ lang }: { lang: Lang }) {
       <button
         type="button"
         onClick={() => signOut({ callbackUrl: `/${lang}` })}
-        className="inline-flex min-h-11 items-center bg-transparent px-1 text-xs font-semibold text-white hover:text-[#f7931e]"
+        className="inline-flex min-h-11 items-center bg-transparent px-1 text-xs font-semibold text-[#3e5254] hover:text-[#f7931e]"
       >
         {SIGN_OUT[lang]}
       </button>

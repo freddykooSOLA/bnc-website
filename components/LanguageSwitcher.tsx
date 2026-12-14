@@ -25,7 +25,7 @@ export default function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
   }
 
   return (
-    <div className="flex items-center gap-0.5 rounded-lg bg-white/10 p-0.5">
+    <div className="flex items-center gap-0.5 rounded-lg border border-[#d9e4e4] bg-[#f5f7f7] p-0.5">
       {LANGUAGES.map((l) => (
         <Link
           key={l}
@@ -34,7 +34,7 @@ export default function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
           className={`rounded-md px-2 py-1 text-xs font-semibold hover:underline ${
             l === lang
               ? "bg-[#f7931e] text-[#082a2c]"
-              : "text-white/80 hover:text-[#f7931e]"
+              : "text-[#3e5254] hover:text-[#f7931e]"
           }`}
           aria-label={`Switch to ${l}`}
         >

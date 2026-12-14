@@ -2,11 +2,14 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Canva BNC：白底 60／深 teal 30／橙 10。頂欄白，logo 深圓才睇得見。 */
 :root {
   --color-primary: #082a2c;
   --color-orange: #f7931e;
-  --color-sand: #e8a87c;
-  --color-light-bg: #f0f4f4;
+  --color-sand: #fff4e5;
+  --color-light-bg: #f5f7f7;
+  --color-ink-2: #3e5254;
+  --color-line: #d9e4e4;
 }
 
 body {

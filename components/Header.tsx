@@ -26,16 +26,16 @@ export default function Header({ lang, config }: HeaderProps) {
   const pathname = usePathname() || `/${lang}`;
 
   return (
-    <header className="sticky top-0 z-50 h-14 bg-[#082a2c] text-white">
+    <header className="sticky top-0 z-50 h-14 border-b border-[#d9e4e4] bg-white text-[#082a2c]">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:px-6">
         <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2 hover:opacity-80">
-          <span className="relative flex h-8 w-8 shrink-0 items-center justify-center">
+          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center">
             {!logoError ? (
               <Image
                 src={config.logo}
                 alt={config.siteName[lang]}
-                width={32}
-                height={32}
+                width={36}
+                height={36}
                 className="object-contain"
                 onError={() => setLogoError(true)}
               />
@@ -43,7 +43,7 @@ export default function Header({ lang, config }: HeaderProps) {
               <span className="text-sm font-semibold text-[#f7931e]">BNC</span>
             )}
           </span>
-          <span className="hidden truncate font-heading text-sm font-semibold sm:block xl:max-w-[9rem]">
+          <span className="hidden truncate font-heading text-sm font-semibold text-[#082a2c] sm:block xl:max-w-[9rem]">
             {config.siteName[lang]}
           </span>
         </Link>
@@ -56,8 +56,8 @@ export default function Header({ lang, config }: HeaderProps) {
                 key={key}
                 href={shellHref(key, lang)}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center gap-1.5 px-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e] ${
-                  active ? "text-white" : "text-white/80 hover:text-white"
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e] ${
+                  active ? "bg-[#fff4e5] text-[#082a2c]" : "text-[#3e5254] hover:text-[#082a2c]"
                 }`}
               >
                 {active ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f7931e]" aria-hidden /> : null}
