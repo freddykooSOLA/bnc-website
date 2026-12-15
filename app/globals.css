@@ -131,3 +131,132 @@ button:focus-visible,
   outline: 2px solid #f7931e;
   outline-offset: 2px;
 }
+
+/* ===== App 殼（Canonical；BNC 品牌色） ===== */
+.bnc-topbar { background: #082a2c; }
+.bnc-login-chip {
+  background: linear-gradient(180deg, #ffb347 0%, #ff9a1f 42%, #f7931e 100%);
+  border: 2px solid rgba(255,255,255,0.95);
+  box-shadow: 0 1px 0 rgba(255,255,255,0.4) inset, 0 2px 6px rgba(0,0,0,0.2);
+  text-shadow: 0 1px 0 rgba(140,70,0,0.3);
+}
+.bnc-search {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.bnc-search-input {
+  flex: 1;
+  min-width: 0;
+  height: 48px;
+  border-radius: 12px;
+  border: 1px solid #d9e4e4;
+  background: #fff;
+  padding: 0 14px;
+  font-size: 1rem;
+  color: #082a2c;
+}
+.bnc-search-go {
+  height: 48px;
+  border: 0;
+  border-radius: 12px;
+  background: #f7931e;
+  color: #082a2c;
+  padding: 0 16px;
+  font-weight: 700;
+}
+.bnc-hero {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  min-height: 168px;
+  margin-bottom: 14px;
+  color: #fff;
+  isolation: isolate;
+}
+.bnc-hero-bg {
+  position: absolute;
+  inset: -12px;
+  width: calc(100% + 24px);
+  height: calc(100% + 24px);
+  object-fit: cover;
+  filter: blur(10px) saturate(1.05);
+  transform: scale(1.08);
+  z-index: 0;
+}
+.bnc-hero-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(115deg, rgba(8,42,44,0.78) 0%, rgba(8,42,44,0.55) 55%, rgba(247,147,30,0.35) 100%);
+}
+.bnc-hero-copy { position: relative; z-index: 2; padding: 20px 16px; }
+.bnc-hero-title { margin: 0; font-size: 1.4rem; font-weight: 800; line-height: 1.3; }
+.bnc-hero-sub { margin: 8px 0 0; color: #ffe3b8; font-weight: 600; font-size: 0.95rem; }
+.bnc-hero-cta {
+  display: inline-flex;
+  margin-top: 12px;
+  min-height: 40px;
+  align-items: center;
+  border-radius: 999px;
+  background: #f7931e;
+  color: #082a2c;
+  padding: 0 16px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.bnc-keys {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0,1fr));
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.bnc-key {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+  color: #082a2c;
+}
+.bnc-key-circle {
+  display: flex;
+  width: 48px;
+  height: 48px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  color: #fff;
+}
+.bnc-key-label { font-size: 0.72rem; font-weight: 700; text-align: center; line-height: 1.2; }
+.bnc-rails { display: flex; flex-direction: column; gap: 16px; }
+.bnc-rail-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+.bnc-rail-bar { display: inline-block; width: 4px; height: 1.1rem; border-radius: 2px; }
+.bnc-rail-track {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.bnc-rail-card {
+  flex: 0 0 calc((100% - 20px) / 3);
+  scroll-snap-align: start;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-decoration: none;
+  color: #082a2c;
+  min-width: 0;
+}
+.bnc-rail-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 1;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.bnc-rail-name { font-size: 0.82rem; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bnc-rail-meta { font-size: 0.72rem; color: #3e5254; }
+.bnc-rail-price { font-size: 0.78rem; font-weight: 700; }

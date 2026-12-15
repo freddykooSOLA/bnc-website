@@ -26,24 +26,24 @@ export default function Header({ lang, config }: HeaderProps) {
   const pathname = usePathname() || `/${lang}`;
 
   return (
-    <header className="sticky top-0 z-50 h-14 border-b border-[#d9e4e4] bg-white text-[#082a2c]">
+    <header className="bnc-topbar sticky top-0 z-50 h-14 border-0 text-white">
       <div className="mx-auto flex h-14 max-w-7xl items-center gap-2 px-3 sm:px-6">
-        <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2 hover:opacity-80">
-          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center">
+        <Link href={`/${lang}`} className="flex min-w-0 items-center gap-2 hover:opacity-90">
+          <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15">
             {!logoError ? (
               <Image
                 src={config.logo}
                 alt={config.siteName[lang]}
                 width={36}
                 height={36}
-                className="object-contain"
+                className="object-contain brightness-0 invert"
                 onError={() => setLogoError(true)}
               />
             ) : (
-              <span className="text-sm font-semibold text-[#f7931e]">BNC</span>
+              <span className="text-sm font-semibold text-white">BNC</span>
             )}
           </span>
-          <span className="hidden truncate font-heading text-sm font-semibold text-[#082a2c] sm:block xl:max-w-[9rem]">
+          <span className="hidden truncate font-heading text-sm font-semibold text-white sm:block xl:max-w-[10rem]">
             {config.siteName[lang]}
           </span>
         </Link>
@@ -56,8 +56,8 @@ export default function Header({ lang, config }: HeaderProps) {
                 key={key}
                 href={shellHref(key, lang)}
                 aria-current={active ? "page" : undefined}
-                className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e] ${
-                  active ? "bg-[#fff4e5] text-[#082a2c]" : "text-[#3e5254] hover:text-[#082a2c]"
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
+                  active ? "bg-white/20 text-white" : "text-white/85 hover:text-white"
                 }`}
               >
                 {active ? <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#f7931e]" aria-hidden /> : null}
@@ -69,7 +69,7 @@ export default function Header({ lang, config }: HeaderProps) {
 
         <div className="ml-auto flex shrink-0 items-center gap-1">
           <LanguageSwitcher lang={lang} />
-          <MemberAuthNav lang={lang} />
+          <MemberAuthNav lang={lang} brand />
         </div>
       </div>
     </header>
