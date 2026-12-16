@@ -114,7 +114,7 @@ export default function AddToCartForm({
         </label>
       )}
 
-      <button type="submit" className="btn-primary">
+      <button type="submit" className="btn-primary scroll-mb-24">
         {copy.addToCart}
       </button>
       {message && <p className="text-sm text-[#082a2c]">{message}</p>}

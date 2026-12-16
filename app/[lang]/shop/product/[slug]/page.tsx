@@ -7,7 +7,7 @@ import { isValidLang } from '@/lib/i18n';
 import { generatePageMetadata } from '@/lib/seo';
 import { SECTION_COPY } from '@/lib/section-copy';
 import { SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
-import { formatHkd, getCategory, getProduct } from '@/lib/shop-catalog';
+import { getCategory, getProduct } from '@/lib/shop-catalog';
 import type { Lang } from '@/types';
 import AddToCartForm from '@/components/AddToCartForm';
 
@@ -36,15 +36,33 @@ export default function ProductPage({ params }: { params: { lang: string; slug: 
 
   return (
     <div className="bg-[#f0f4f4]">
-      <div className="mx-auto grid max-w-5xl gap-8 px-4 py-12 sm:px-6 md:grid-cols-2 lg:px-8">
+      <div className="mx-auto grid max-w-5xl gap-6 px-4 py-4 sm:px-6 md:grid-cols-2 lg:px-8">
         <div>
-          <Link href={`/${lang}/shop/${product.category}`} className="text-sm font-semibold text-[#b86308] hover:underline">
-            {category?.name[lang]}
-          </Link>
-          <div className="mt-4">
+          <div className="flex flex-wrap items-center gap-x-4">
+            <Link
+              href={`/${lang}/shop/${product.category}`}
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-[#082a2c] underline"
+            >
+              {category?.name[lang]}
+            </Link>
+            <Link
+              href={`/${lang}/shop/terms`}
+              className="inline-flex min-h-11 items-center text-sm font-semibold text-[#082a2c] underline"
+            >
+              {lang === 'en' ? 'Shop terms' : lang === 'zh-cn' ? '商城条款' : '商城條款'}
+            </Link>
+          </div>
+          <div className="mt-2">
             {product.image ? (
-              <div className="relative aspect-square w-full overflow-hidden rounded-lg border border-[#d9e4e4] bg-white">
-                <Image src={product.image} alt="" fill className="object-cover" sizes="(max-width:768px) 100vw, 480px" />
+              <div className="relative mx-auto aspect-square w-full max-w-[16rem] overflow-hidden rounded-lg border border-[#d9e4e4] bg-white md:max-w-none">
+                <Image
+                  src={product.image}
+                  alt={product.name[lang]}
+                  fill
+                  priority
+                  className="object-cover"
+                  sizes="(min-width:768px) 480px, 100vw"
+                />
               </div>
             ) : (
               <div className="rounded-lg border border-[#d9e4e4] bg-white p-8 text-[#3e5254]">
@@ -55,22 +73,15 @@ export default function ProductPage({ params }: { params: { lang: string; slug: 
         </div>
         <div>
           {product.sku ? <p className="text-sm text-[#3e5254]">{product.sku}</p> : null}
-          <h1 className="font-heading text-3xl font-bold text-[#082a2c]">{product.name[lang]}</h1>
-          <p className="mt-3 text-[#3e5254]">{product.summary[lang]}</p>
-          {product.priceConfirmed && product.compareAtHkd ? (
-            <p className="mt-6 text-sm">
-              <span className="text-[#3e5254] line-through">{formatHkd(product.compareAtHkd)}</span>
-              <span className="ml-3 font-heading text-2xl font-bold text-[#082a2c]">
-                {formatHkd(product.samplePriceHkd)}
-              </span>
-            </p>
-          ) : product.priceConfirmed ? (
-            <p className="mt-6 font-heading text-2xl font-bold text-[#082a2c]">{formatHkd(product.samplePriceHkd)}</p>
-          ) : null}
-          <div className="mt-6">
+          <h1 className="font-heading text-2xl font-bold text-balance text-[#082a2c]">{product.name[lang]}</h1>
+          <p className="mt-2 text-[#3e5254]">{product.summary[lang]}</p>
+          <div className="mt-4">
             <AddToCartForm lang={lang} product={product} />
           </div>
-          <Link href={`/${lang}/shop/cart`} className="mt-4 inline-block text-sm font-semibold text-[#b86308] hover:underline">
+          <Link
+            href={`/${lang}/shop/cart`}
+            className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-[#082a2c] underline"
+          >
             {copy.cart}
           </Link>
         </div>

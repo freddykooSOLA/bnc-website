@@ -21,6 +21,7 @@ const STATIC_PAGES = [
   ...(SHOP_SECTION_PUBLIC
     ? [
         '/shop',
+        '/shop/terms',
         ...publicShopCategories().map((category) => `/shop/${category.id}`),
         ...publicShopProducts().map((product) => `/shop/product/${product.slug}`),
       ]
