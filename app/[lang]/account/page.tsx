@@ -29,11 +29,17 @@ const COPY: Record<
     noRoles: string;
     defaultFan: string;
     manageRoster: string;
+    more: string;
+    scorelab: string;
+    openMatches: string;
+    emptyTeams: string;
+    emptyEntries: string;
+    emptyFollows: string;
   }
 > = {
   'zh-hk': {
     title: '我的帳戶',
-    signIn: '請先登入以查看帳戶資料。',
+    signIn: '用 Google 登入後，即可查看會員卡與填寫成績。',
     roles: '身份',
     myTeamsLeader: '我帶領的球隊',
     myTeamsPlayer: '我效力的球隊',
@@ -44,10 +50,16 @@ const COPY: Record<
     noRoles: '尚未設定額外身份',
     defaultFan: '粉絲（預設）',
     manageRoster: '管理名單',
+    more: '球隊、報名與關注',
+    scorelab: '比賽與 ScoreLab',
+    openMatches: '打開比賽頁',
+    emptyTeams: '尚未加入或帶領球隊',
+    emptyEntries: '暫無報名',
+    emptyFollows: '尚未關注球隊',
   },
   'zh-cn': {
     title: '我的账户',
-    signIn: '请先登录以查看账户资料。',
+    signIn: '用 Google 登录后，即可查看会员卡与填写成绩。',
     roles: '身份',
     myTeamsLeader: '我带领的球队',
     myTeamsPlayer: '我效力的球队',
@@ -58,10 +70,16 @@ const COPY: Record<
     noRoles: '尚未设定额外身份',
     defaultFan: '粉丝（默认）',
     manageRoster: '管理名单',
+    more: '球队、报名与关注',
+    scorelab: '比赛与 ScoreLab',
+    openMatches: '打开比赛页',
+    emptyTeams: '尚未加入或带领球队',
+    emptyEntries: '暂无报名',
+    emptyFollows: '尚未关注球队',
   },
   en: {
     title: 'My account',
-    signIn: 'Sign in to view your account.',
+    signIn: 'Sign in with Google to see your member card and fill in your record.',
     roles: 'Roles',
     myTeamsLeader: 'Teams I manage',
     myTeamsPlayer: 'Teams I play for',
@@ -72,8 +90,16 @@ const COPY: Record<
     noRoles: 'No extra roles yet',
     defaultFan: 'Fan (default)',
     manageRoster: 'Manage roster',
+    more: 'Teams, entries & follows',
+    scorelab: 'Matches & ScoreLab',
+    openMatches: 'Open matches',
+    emptyTeams: 'No teams yet',
+    emptyEntries: 'No entries yet',
+    emptyFollows: 'No followed teams yet',
   },
 };
+
+const LINK = 'text-[#b86308] hover:underline';
 
 export async function generateMetadata({
   params,
@@ -105,9 +131,13 @@ export default async function AccountPage({ params }: { params: { lang: string }
 
   if (!session?.user?.id) {
     return (
-      <div className="max-w-3xl mx-auto px-4 py-12">
-        <h1 className="font-heading text-3xl font-bold text-primary mb-6">{copy.title}</h1>
-        <SignInGate lang={lang} callbackPath={`/${lang}/account`} prompt={copy.signIn} />
+      <div className="min-h-[calc(100dvh-8rem)] bg-[#f0f4f4]">
+        <div className="mx-auto flex max-w-lg flex-col gap-6 px-4 pb-8 pt-6 sm:px-6">
+          <h1 className="font-heading text-2xl font-bold text-[#082a2c] [text-wrap:balance]">
+            {copy.title}
+          </h1>
+          <SignInGate lang={lang} callbackPath={`/${lang}/account`} prompt={copy.signIn} />
+        </div>
       </div>
     );
   }
@@ -126,9 +156,13 @@ export default async function AccountPage({ params }: { params: { lang: string }
   const roleTags: MemberRoleType[] =
     account && account.roles.length > 0 ? account.roles : [];
 
+  const hasLeader = Boolean(account && account.leaderTeams.length > 0);
+  const hasPlayer = Boolean(account && account.playerTeams.length > 0);
+  const hasEntries = Boolean(account && account.entries.length > 0);
+
   return (
-    <div className="min-h-[50vh] overflow-x-hidden bg-light-bg">
-      <div className="mx-auto max-w-5xl space-y-8 px-4 pb-12 pt-4 sm:px-6 lg:px-8">
+    <div className="min-h-[50vh] overflow-x-hidden bg-[#f0f4f4]">
+      <div className="mx-auto max-w-5xl space-y-6 px-4 pb-10 pt-4 sm:px-6 lg:px-8">
         <MemberPassportPanel
           lang={lang}
           name={session.user.name || session.user.email || ''}
@@ -138,73 +172,101 @@ export default async function AccountPage({ params }: { params: { lang: string }
           dbReady={passport.dbReady}
         />
 
-        <section className="card space-y-2">
-          <h2 className="font-heading text-lg font-bold text-primary">{copy.roles}</h2>
-          <RoleTags lang={lang} roles={roleTags} copy={copy} />
-        </section>
+        <details className="overflow-hidden rounded-xl border border-[#d9e4e4] bg-white open:shadow-sm">
+          <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 font-heading text-base font-bold text-[#082a2c] marker:content-none [&::-webkit-details-marker]:hidden">
+            <span>{copy.more}</span>
+            <span aria-hidden className="text-[#f7931e]">
+              ▾
+            </span>
+          </summary>
+          <div className="space-y-6 border-t border-[#d9e4e4] px-4 py-4">
+            <section className="space-y-2">
+              <h2 className="font-heading text-lg font-bold text-[#082a2c]">{copy.roles}</h2>
+              <RoleTags lang={lang} roles={roleTags} copy={copy} />
+            </section>
 
-        {!account ? <p className="text-sm text-gray-500">{copy.noDb}</p> : null}
+            {!account ? <p className="text-sm text-[#3e5254]">{copy.noDb}</p> : null}
 
-        {account && account.leaderTeams.length > 0 ? (
-          <section className="space-y-3">
-            <h2 className="font-heading text-lg font-bold text-primary">{copy.myTeamsLeader}</h2>
-            {account.leaderTeams.map((team) => (
-              <TeamCard key={team.teamId} team={team} lang={lang} copy={copy} showManage />
-            ))}
-          </section>
-        ) : null}
+            <section className="space-y-3">
+              <h2 className="font-heading text-lg font-bold text-[#082a2c]">{copy.myTeamsLeader}</h2>
+              {hasLeader
+                ? account!.leaderTeams.map((team) => (
+                    <TeamCard key={team.teamId} team={team} lang={lang} copy={copy} showManage />
+                  ))
+                : (
+                    <p className="text-sm text-[#3e5254]">{copy.emptyTeams}</p>
+                  )}
+            </section>
 
-        {account && account.playerTeams.length > 0 ? (
-          <section className="space-y-3">
-            <h2 className="font-heading text-lg font-bold text-primary">{copy.myTeamsPlayer}</h2>
-            {account.playerTeams.map((team) => (
-              <TeamCard key={`player-${team.teamId}`} team={team} lang={lang} copy={copy} />
-            ))}
-          </section>
-        ) : null}
+            <section className="space-y-3">
+              <h2 className="font-heading text-lg font-bold text-[#082a2c]">{copy.myTeamsPlayer}</h2>
+              {hasPlayer
+                ? account!.playerTeams.map((team) => (
+                    <TeamCard key={`player-${team.teamId}`} team={team} lang={lang} copy={copy} />
+                  ))
+                : (
+                    <p className="text-sm text-[#3e5254]">{copy.emptyTeams}</p>
+                  )}
+            </section>
 
-        {account && account.entries.length > 0 ? (
-          <section className="space-y-3">
-            <h2 className="font-heading text-lg font-bold text-primary">{copy.myEntries}</h2>
-            <ul className="card text-sm space-y-2">
-              {account.entries.map((entry) => (
-                <li key={entry.ref}>
-                  <Link
-                    href={`/${lang}/competitions/${entry.slug}`}
-                    className="text-orange hover:underline"
-                  >
-                    {entry.competitionTitle}
+            <section className="space-y-3">
+              <h2 className="font-heading text-lg font-bold text-[#082a2c]">{copy.myEntries}</h2>
+              {hasEntries ? (
+                <ul className="space-y-2 text-sm">
+                  {account!.entries.map((entry) => (
+                    <li key={entry.ref} className="[overflow-wrap:anywhere]">
+                      <Link href={`/${lang}/competitions/${entry.slug}`} className={LINK}>
+                        {entry.competitionTitle}
+                      </Link>
+                      <span className="text-[#3e5254]">
+                        {' '}
+                        · {entry.ref} · {copy.status} {entry.status}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="text-sm text-[#3e5254]">{copy.emptyEntries}</p>
+              )}
+            </section>
+
+            <section className="space-y-3">
+              <h2 className="font-heading text-lg font-bold text-[#082a2c]">{copy.followedTeams}</h2>
+              {follows.length === 0 ? (
+                <p className="text-sm text-[#3e5254]">
+                  {copy.emptyFollows}{' '}
+                  <Link href={`/${lang}/my-teams`} className={LINK}>
+                    {copy.followedTeams}
                   </Link>
-                  <span className="text-gray-500"> · {entry.ref} · {copy.status} {entry.status}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ) : null}
+                </p>
+              ) : (
+                <ul className="space-y-2 text-sm">
+                  {follows.map((f) => (
+                    <li key={f.id}>
+                      <Link
+                        href={`/${lang}/teams/${f.leagueId}/${f.teamId}`}
+                        className={`${LINK} [overflow-wrap:anywhere]`}
+                      >
+                        {f.teamName}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
 
-        {databaseEnabled() ? <PlayerLinkSection lang={lang} /> : null}
-
-        <section className="space-y-3">
-          <h2 className="font-heading text-lg font-bold text-primary">{copy.followedTeams}</h2>
-          {follows.length === 0 ? (
-            <Link href={`/${lang}/my-teams`} className="text-sm text-orange">
-              {copy.followedTeams}
-            </Link>
-          ) : (
-            <ul className="card text-sm space-y-2">
-              {follows.map((f) => (
-                <li key={f.id}>
-                  <Link
-                    href={`/${lang}/teams/${f.leagueId}/${f.teamId}`}
-                    className="text-orange hover:underline"
-                  >
-                    {f.teamName}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
+            <section className="space-y-2">
+              <h2 className="font-heading text-lg font-bold text-[#082a2c]">{copy.scorelab}</h2>
+              <Link
+                href={`/${lang}/matches`}
+                className={`inline-flex min-h-11 items-center text-base font-semibold ${LINK}`}
+              >
+                {copy.openMatches}
+              </Link>
+              {databaseEnabled() ? <PlayerLinkSection lang={lang} /> : null}
+            </section>
+          </div>
+        </details>
       </div>
     </div>
   );
@@ -228,7 +290,7 @@ function RoleTags({
       {tags.map((label) => (
         <span
           key={label}
-          className="text-xs font-medium px-2 py-1 rounded-full bg-orange/10 text-orange"
+          className="rounded-full bg-[#f7931e]/15 px-2 py-1 text-xs font-medium text-[#082a2c]"
         >
           {label}
         </span>
@@ -257,25 +319,25 @@ function TeamCard({
   showManage?: boolean;
 }) {
   return (
-    <div className="card text-sm space-y-1">
-      <p className="font-medium text-primary">{team.teamName}</p>
-      <p className="text-gray-600">{team.bank}</p>
+    <div className="space-y-1 rounded-xl border border-[#d9e4e4] bg-[#f0f4f4] p-4 text-sm">
+      <p className="font-medium text-[#082a2c] [overflow-wrap:anywhere]">{team.teamName}</p>
+      <p className="text-[#3e5254] [overflow-wrap:anywhere]">{team.bank}</p>
       {team.competitionTitle && team.competitionSlug ? (
         <p>
-          <Link href={`/${lang}/competitions/${team.competitionSlug}`} className="text-orange hover:underline">
+          <Link href={`/${lang}/competitions/${team.competitionSlug}`} className={LINK}>
             {team.competitionTitle}
           </Link>
         </p>
       ) : null}
       {team.entryRef ? (
-        <p className="text-gray-500">
+        <p className="text-[#3e5254]">
           {team.entryRef} · {copy.status} {team.entryStatus}
         </p>
       ) : null}
       {showManage ? (
         <Link
           href={`/${lang}/account/teams/${team.teamId}`}
-          className="inline-flex items-center min-h-11 text-base text-orange hover:underline"
+          className={`inline-flex min-h-11 items-center text-base ${LINK}`}
         >
           {copy.manageRoster}
         </Link>

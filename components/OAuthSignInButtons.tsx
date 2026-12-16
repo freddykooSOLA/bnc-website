@@ -19,7 +19,7 @@ const THEMES = {
     facebook: `${BASE_BTN} bg-[#1877F2]/90 hover:bg-[#1877F2] text-white`,
   },
   surface: {
-    google: `${BASE_BTN} w-full border border-gray-300 bg-white hover:bg-gray-50 text-primary shadow-sm`,
+    google: `${BASE_BTN} w-full bg-[#f7931e] hover:bg-[#e08412] text-[#082a2c] font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]`,
     facebook: `${BASE_BTN} w-full bg-[#1877F2] hover:bg-[#166FE5] text-white`,
   },
 } as const;
