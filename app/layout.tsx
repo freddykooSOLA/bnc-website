@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata, Viewport } from 'next';
 import { Inter, Montserrat } from 'next/font/google';
 import PwaRegister from '@/components/PwaRegister';
@@ -17,6 +18,7 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
   title: 'BNC Basketball League',
   description: 'BNC Basketball League Official Website',
   applicationName: 'BNC',
@@ -63,6 +65,8 @@ export default function RootLayout({
       >
         <PwaRegister />
         {children}
+              <link rel="stylesheet" href="/install.css" />
+        <Script src="/install.js" strategy="afterInteractive" />
       </body>
     </html>
   );
