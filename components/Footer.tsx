@@ -60,6 +60,9 @@ export default function Footer({ lang, config }: FooterProps) {
             <Link href={`/${lang}/privacy`} className="mt-1 block text-sm text-white/80 hover:text-[#f7931e] hover:underline">
               {lang === 'en' ? 'Privacy' : lang === 'zh-cn' ? '隐私' : '私隱'}
             </Link>
+            <Link href={`/${lang}/refund`} className="mt-1 block text-sm text-white/80 hover:text-[#f7931e] hover:underline">
+              {lang === 'en' ? 'Refunds' : '退款'}
+            </Link>
             <Link href={`/${lang}/shop/terms`} className="mt-1 block text-sm text-white/80 hover:text-[#f7931e] hover:underline">
               {lang === 'en' ? 'Shop terms' : lang === 'zh-cn' ? '商城条款' : '商城條款'}
             </Link>

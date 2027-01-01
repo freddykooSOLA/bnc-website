@@ -68,6 +68,10 @@ export default function FaqPage({ params }: { params: { lang: string } }) {
             {lang === 'en' ? 'Shop terms' : lang === 'zh-cn' ? '商城条款' : '商城條款'}
           </Link>
           {' · '}
+          <Link href={`/${lang}/refund`} className="font-semibold text-[#082a2c] underline hover:text-[#b86308]">
+            {lang === 'en' ? 'Refunds' : '退款'}
+          </Link>
+          {' · '}
           <Link href={`/${lang}/privacy`} className="font-semibold text-[#082a2c] underline hover:text-[#b86308]">
             {lang === 'en' ? 'Privacy' : lang === 'zh-cn' ? '隐私' : '私隱'}
           </Link>

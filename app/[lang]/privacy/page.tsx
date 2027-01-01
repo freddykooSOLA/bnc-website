@@ -8,7 +8,7 @@ import type { Lang } from '@/types';
 
 const COPY: Record<
   Lang,
-  { title: string; h1: string; body: string[]; terms: string; faq: string }
+  { title: string; h1: string; body: string[]; terms: string; refund: string; faq: string }
 > = {
   'zh-hk': {
     title: '私隱 | BNC 籃球聯賽',
@@ -19,6 +19,7 @@ const COPY: Record<
       '如要查閱或更正個人資料，請電郵 bncsportshkg@gmail.com 或致電 +852 5240 0678。',
     ],
     terms: '商城條款',
+    refund: '退款',
     faq: '常見問題',
   },
   'zh-cn': {
@@ -30,6 +31,7 @@ const COPY: Record<
       '如要查阅或更正个人资料，请电邮 bncsportshkg@gmail.com 或致电 +852 5240 0678。',
     ],
     terms: '商城条款',
+    refund: '退款',
     faq: '常见问题',
   },
   en: {
@@ -41,6 +43,7 @@ const COPY: Record<
       'To view or correct your data, email bncsportshkg@gmail.com or call +852 5240 0678.',
     ],
     terms: 'Shop terms',
+    refund: 'Refunds',
     faq: 'FAQ',
   },
 };
@@ -82,6 +85,10 @@ export default function PrivacyPage({ params }: { params: { lang: string } }) {
         <p className="mt-4 text-sm">
           <Link href={`/${lang}/shop/terms`} className="font-semibold text-[#082a2c] underline">
             {copy.terms}
+          </Link>
+          {' · '}
+          <Link href={`/${lang}/refund`} className="font-semibold text-[#082a2c] underline">
+            {copy.refund}
           </Link>
           {' · '}
           <Link href={`/${lang}/faq`} className="font-semibold text-[#082a2c] underline">

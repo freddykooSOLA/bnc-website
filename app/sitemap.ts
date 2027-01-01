@@ -17,6 +17,7 @@ const STATIC_PAGES = [
   '/about',
   '/faq',
   '/privacy',
+  '/refund',
   '/referral',
   '/matches',
   '/hall-of-fame',
