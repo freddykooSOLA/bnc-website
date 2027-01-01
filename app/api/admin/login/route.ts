@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
 
     if (!verifyPassword(password)) {
       return NextResponse.json(
-        { error: '口令不正確' },
+        { error: '口令不正確，請再試。' },
         { status: 401 }
       );
     }

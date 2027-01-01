@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
+import ShellNav from '@/components/ShellNav';
 
 /** 本機後台登入。口令只走伺服器核對，不寫進畫面。 */
 export default function AdminLogin() {
@@ -24,20 +25,20 @@ export default function AdminLogin() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || '口令不正確');
+        throw new Error(data.error || '口令不正確，請再試。');
       }
 
       router.push('/admin/shop');
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : '口令不正確');
+      setError(err instanceof Error ? err.message : '口令不正確，請再試。');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#f0f4f4] px-4">
+    <div className="flex min-h-screen items-center justify-center bg-[#f0f4f4] px-4 pb-24">
       <div className="w-full max-w-md rounded-xl border border-[#d9e4e4] bg-white p-8">
         <div className="mb-8 text-center">
           <h1 className="text-2xl font-bold text-balance text-[#082a2c]">登入</h1>
@@ -75,6 +76,7 @@ export default function AdminLogin() {
           </button>
         </form>
       </div>
+      <ShellNav lang="zh-hk" />
     </div>
   );
 }

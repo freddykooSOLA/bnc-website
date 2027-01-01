@@ -12,6 +12,8 @@ import {
   readOpsDesk,
   recordPosSale,
   requestList,
+  requestPrice,
+  requestRefund,
   setStock,
 } from '@/lib/ops-desk';
 import { SHOP_PRODUCTS } from '@/lib/shop-catalog';
@@ -144,6 +146,18 @@ export async function POST(request: Request) {
       const name = String(body.name || '');
       if (!slug) return NextResponse.json({ error: 'missing' }, { status: 400 });
       return NextResponse.json(requestList(slug, name));
+    }
+    if (action === 'askPrice') {
+      const slug = String(body.slug || '');
+      const name = String(body.name || '');
+      if (!slug) return NextResponse.json({ error: 'missing' }, { status: 400 });
+      return NextResponse.json(requestPrice(slug, name));
+    }
+    if (action === 'askRefund') {
+      const orderId = String(body.orderId || '');
+      const name = String(body.name || '');
+      if (!orderId) return NextResponse.json({ error: 'missing' }, { status: 400 });
+      return NextResponse.json(requestRefund(orderId, name));
     }
     if (action === 'decide') {
       const result = decidePending(String(body.id || ''), Boolean(body.approve));

@@ -38,12 +38,13 @@ export interface ListedRow {
 
 export interface PendingItem {
   id: string;
-  type: 'list' | 'hide';
+  type: 'list' | 'hide' | 'price' | 'refund';
   slug: string;
   name: string;
   note: string;
   status: 'open' | 'approved' | 'rejected';
   createdAt: string;
+  orderId?: string;
 }
 
 export interface OpsDesk {
@@ -216,6 +217,43 @@ export function requestList(slug: string, name: string) {
     note: '首次上架要人批。公開頁仍寫報名後再計。',
     status: 'open',
     createdAt: new Date().toISOString(),
+  });
+  writeOpsDesk(desk);
+  return { ok: true as const, pending: desk.pending.filter((row) => row.status === 'open') };
+}
+
+export function requestPrice(slug: string, name: string) {
+  const desk = readOpsDesk();
+  if (desk.pending.some((row) => row.status === 'open' && row.slug === slug && row.type === 'price')) {
+    return { ok: true as const, pending: desk.pending.filter((row) => row.status === 'open') };
+  }
+  desk.pending.unshift({
+    id: `PEND-${Date.now()}`,
+    type: 'price',
+    slug,
+    name,
+    note: '改價要人批。公開頁仍寫報名後再計。',
+    status: 'open',
+    createdAt: new Date().toISOString(),
+  });
+  writeOpsDesk(desk);
+  return { ok: true as const, pending: desk.pending.filter((row) => row.status === 'open') };
+}
+
+export function requestRefund(orderId: string, name: string) {
+  const desk = readOpsDesk();
+  if (desk.pending.some((row) => row.status === 'open' && row.orderId === orderId && row.type === 'refund')) {
+    return { ok: true as const, pending: desk.pending.filter((row) => row.status === 'open') };
+  }
+  desk.pending.unshift({
+    id: `PEND-${Date.now()}`,
+    type: 'refund',
+    slug: '',
+    name,
+    note: '退款要人批。7 日內可申請。',
+    status: 'open',
+    createdAt: new Date().toISOString(),
+    orderId,
   });
   writeOpsDesk(desk);
   return { ok: true as const, pending: desk.pending.filter((row) => row.status === 'open') };

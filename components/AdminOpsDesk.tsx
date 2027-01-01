@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import ShellNav from '@/components/ShellNav';
 
 type Tab =
   | 'overview'
@@ -15,6 +16,8 @@ type Tab =
   | 'dist'
   | 'report'
   | 'ai';
+
+type Jump = '' | 'today' | 'pending' | 'low' | 'follow';
 
 type Product = {
   slug: string;
@@ -37,7 +40,14 @@ type Sale = {
 type Customer = { name: string; phone: string; source: string; lastAt: string };
 type Dist = { name: string; code: string };
 type SignupPending = { ref: string; name: string; eventTitle: string; checkedInAt: string | null };
-type QueueItem = { id: string; type: 'list' | 'hide'; slug: string; name: string; note: string };
+type QueueItem = {
+  id: string;
+  type: 'list' | 'hide' | 'price' | 'refund';
+  slug: string;
+  name: string;
+  note: string;
+  orderId?: string;
+};
 
 const TABS: { key: Tab; label: string }[] = [
   { key: 'overview', label: '總覽' },
@@ -52,17 +62,33 @@ const TABS: { key: Tab; label: string }[] = [
   { key: 'ai', label: 'AI 管理' },
 ];
 
-const SHELL: { key: Tab; label: string }[] = [
-  { key: 'overview', label: '總覽' },
-  { key: 'pending', label: '待批' },
-  { key: 'pos', label: '收銀' },
-  { key: 'orders', label: '訂單' },
-  { key: 'customers', label: '客戶' },
-];
+function isToday(iso: string) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return false;
+  const n = new Date();
+  return d.getFullYear() === n.getFullYear() && d.getMonth() === n.getMonth() && d.getDate() === n.getDate();
+}
+
+function pendingLabel(type: QueueItem['type']) {
+  if (type === 'price') return '改價';
+  if (type === 'refund') return '退款';
+  if (type === 'hide') return '隱藏';
+  return '上架';
+}
+
+function Cover({ src, name }: { src: string; name: string }) {
+  return (
+    <div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-lg border border-[#d9e4e4] bg-white">
+      <Image src={src} alt={`${name}封面`} fill className="object-contain object-center" sizes="88px" />
+    </div>
+  );
+}
 
 export default function AdminOpsDesk() {
   const router = useRouter();
+  const tabRefs = useRef<Record<string, HTMLButtonElement | null>>({});
   const [tab, setTab] = useState<Tab>('overview');
+  const [jump, setJump] = useState<Jump>('');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
@@ -90,7 +116,19 @@ export default function AdminOpsDesk() {
   const [distName, setDistName] = useState('');
   const [distCode, setDistCode] = useState('');
   const [openOrder, setOpenOrder] = useState('');
+  const [openCustomer, setOpenCustomer] = useState('');
+  const [openStock, setOpenStock] = useState('');
+  const [openPending, setOpenPending] = useState('');
   const [stockDraft, setStockDraft] = useState<Record<string, string>>({});
+
+  function goTab(next: Tab, nextJump: Jump = '') {
+    setTab(next);
+    setJump(nextJump);
+    setOpenOrder('');
+    setOpenCustomer('');
+    setOpenStock('');
+    setOpenPending('');
+  }
 
   async function load() {
     setLoading(true);
@@ -124,6 +162,10 @@ export default function AdminOpsDesk() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    tabRefs.current[tab]?.scrollIntoView({ inline: 'nearest', block: 'nearest' });
+  }, [tab]);
+
   const listedProducts = products.filter((row) => row.listed);
   const selected = listedProducts.find((row) => row.slug === slug) || listedProducts[0];
   const filteredCustomers = useMemo(() => {
@@ -133,9 +175,24 @@ export default function AdminOpsDesk() {
   }, [crmQuery, customers]);
   const filteredOrders = useMemo(() => {
     const q = orderQuery.trim().toLowerCase();
-    if (!q) return sales;
-    return sales.filter((row) => `${row.id} ${row.customerName} ${row.phone} ${row.productName}`.toLowerCase().includes(q));
-  }, [orderQuery, sales]);
+    return sales.filter((row) => {
+      if (jump === 'today' && !isToday(row.createdAt)) return false;
+      if (!q) return true;
+      return `${row.id} ${row.customerName} ${row.phone} ${row.productName}`.toLowerCase().includes(q);
+    });
+  }, [orderQuery, sales, jump]);
+  const stockRows = useMemo(() => {
+    const rows = [...products];
+    if (jump !== 'low') return rows;
+    return rows.sort((a, b) => {
+      const rank = (row: Product) => {
+        if (row.qty != null && row.qty <= 3) return 0;
+        if (row.qty == null) return 1;
+        return 2;
+      };
+      return rank(a) - rank(b);
+    });
+  }, [products, jump]);
   const aiRows = useMemo(() => {
     const rows: string[] = [];
     products.forEach((row) => {
@@ -209,13 +266,21 @@ export default function AdminOpsDesk() {
     URL.revokeObjectURL(url);
   }
 
+  function lastSaleFor(row: Customer) {
+    return sales.find((sale) => sale.customerName === row.name && (sale.phone || '') === (row.phone || '')) ||
+      sales.find((sale) => sale.customerName === row.name);
+  }
+
+  const tabBtn =
+    'min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]';
+
   return (
     <div className="min-h-screen bg-[#f0f4f4] pb-24">
       <header className="bg-[#082a2c] px-4 py-3 text-white">
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-3">
           <h1 className="font-heading text-lg font-bold text-balance">BNC 後台</h1>
           <div className="flex items-center gap-3">
-            <a href="/admin/dashboard" className="text-sm text-white/80 underline">
+            <a href="/admin/dashboard" className="text-sm text-white/80 underline hover:text-white">
               站點設置
             </a>
             <button
@@ -229,16 +294,25 @@ export default function AdminOpsDesk() {
         </div>
       </header>
       <div className="mx-auto max-w-5xl px-4 py-4">
-        <nav className="mb-4 flex flex-wrap gap-2" aria-label="後台分頁" role="tablist">
+        <nav
+          className="mb-4 flex gap-2 overflow-x-auto pb-1"
+          aria-label="後台分頁"
+          role="tablist"
+        >
           {TABS.map((item) => (
             <button
               key={item.key}
+              ref={(el) => {
+                tabRefs.current[item.key] = el;
+              }}
               type="button"
               role="tab"
               aria-selected={tab === item.key}
-              onClick={() => setTab(item.key)}
-              className={`min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e] ${
-                tab === item.key ? 'bg-[#f7931e] text-[#082a2c]' : 'border border-[#d9e4e4] bg-white text-[#082a2c]'
+              onClick={() => goTab(item.key)}
+              className={`${tabBtn} ${
+                tab === item.key
+                  ? 'bg-[#082a2c] text-white shadow-[inset_0_-3px_0_#f7931e] hover:shadow-[inset_0_-3px_0_#f7931e,inset_0_0_0_2px_#f7931e]'
+                  : 'border border-[#d9e4e4] bg-white text-[#082a2c] hover:border-[#f7931e]'
               }`}
             >
               {item.label}
@@ -249,63 +323,87 @@ export default function AdminOpsDesk() {
         {error ? <p className="mb-3 text-sm text-[#082a2c]">{error}</p> : null}
         {message ? <p className="mb-3 text-sm font-semibold text-[#082a2c]">{message}</p> : null}
 
-        {tab === 'overview' ? (
-          <section className="grid gap-3 sm:grid-cols-2">
-            {[
-              { key: 'orders' as Tab, label: '今日訂單', value: report.todayCount },
-              { key: 'pending' as Tab, label: '待批', value: report.pendingCount },
-              { key: 'stock' as Tab, label: '低庫存', value: report.lowStock },
-              { key: 'customers' as Tab, label: '客戶', value: report.customerCount },
-            ].map((card) => (
-              <button
-                key={card.label}
-                type="button"
-                onClick={() => setTab(card.key)}
-                className="rounded-lg border border-[#d9e4e4] bg-white p-4 text-left hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
-              >
-                <p className="text-sm text-[#3e5254]">{card.label}</p>
-                <p className="mt-1 font-heading text-2xl font-bold text-[#082a2c]">{card.value}</p>
-              </button>
-            ))}
-            <p className="sm:col-span-2 text-sm">
-              <a href="/admin/checkin" className="font-semibold text-[#082a2c] underline">
+        {!loading && tab === 'overview' ? (
+          <section>
+            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+              {[
+                { jump: 'today' as Jump, tab: 'orders' as Tab, label: '今日單', value: report.todayCount },
+                { jump: 'pending' as Jump, tab: 'pending' as Tab, label: '待批', value: report.pendingCount },
+                { jump: 'low' as Jump, tab: 'stock' as Tab, label: '低庫存', value: report.lowStock },
+                { jump: 'follow' as Jump, tab: 'customers' as Tab, label: '未跟進', value: report.customerCount },
+              ].map((card) => (
+                <button
+                  key={card.label}
+                  type="button"
+                  onClick={() => goTab(card.tab, card.jump)}
+                  className="min-h-[88px] rounded-lg border border-[#d9e4e4] bg-white p-4 text-left hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                >
+                  <p className="text-sm text-[#3e5254]">{card.label}</p>
+                  <p className="mt-1 font-heading text-2xl font-bold text-[#082a2c]">{card.value}</p>
+                </button>
+              ))}
+            </div>
+            <p className="mt-3 text-sm font-semibold text-[#082a2c]">收款：測試</p>
+            <p className="mt-3 text-sm">
+              <a href="/admin/checkin" className="font-semibold text-[#082a2c] underline hover:text-[#e07d0a]">
                 活動簽到
               </a>
               {' · '}
-              <a href="/admin/competitions" className="font-semibold text-[#082a2c] underline">
+              <a href="/admin/competitions" className="font-semibold text-[#082a2c] underline hover:text-[#e07d0a]">
                 比賽報名
               </a>
             </p>
           </section>
         ) : null}
 
-        {tab === 'pending' ? (
+        {!loading && tab === 'pending' ? (
           <section className="rounded-lg border border-[#d9e4e4] bg-white p-4">
             <h2 className="font-semibold text-[#082a2c]">待批</h2>
             {queue.length === 0 && pending.length === 0 ? (
-              <p className="mt-2 text-sm text-[#3e5254]">無待批項目。</p>
+              <p className="mt-2 text-sm text-[#3e5254]">無待批項目。上架、改價或退款申請會出現在這裏。</p>
             ) : (
               <ul className="mt-3 space-y-2">
                 {queue.map((row) => (
                   <li key={row.id} className="rounded-lg border border-[#d9e4e4] p-3 text-sm">
-                    <p className="font-semibold text-[#082a2c]">上架　{row.name}</p>
-                    <p className="text-[#3e5254]">{row.note}</p>
-                    <div className="mt-2 flex gap-2">
-                      <button
-                        type="button"
-                        className="btn-primary"
-                        onClick={() => post({ action: 'decide', id: row.id, approve: true })}
-                      >
-                        批准
-                      </button>
-                      <button
-                        type="button"
-                        className="min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
-                        onClick={() => post({ action: 'decide', id: row.id, approve: false })}
-                      >
-                        拒絕
-                      </button>
-                    </div>
+                    <button
+                      type="button"
+                      className="w-full text-left font-semibold text-[#082a2c] underline hover:text-[#e07d0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                      onClick={() => setOpenPending((id) => (id === row.id ? '' : row.id))}
+                    >
+                      {pendingLabel(row.type)}　{row.name}
+                    </button>
+                    {openPending === row.id ? (
+                      <div className="mt-2">
+                        <p className="text-[#3e5254]">{pendingLabel(row.type)}</p>
+                        <p className="text-[#3e5254]">{row.name}</p>
+                        <p className="text-[#3e5254]">{row.note}</p>
+                        {row.type === 'price' ? (
+                          <p className="text-[#3e5254]">公開頁仍寫報名後再計。</p>
+                        ) : null}
+                        <div className="mt-2 flex gap-2">
+                          <button
+                            type="button"
+                            className="btn-primary"
+                            onClick={async () => {
+                              const ok = await post({ action: 'decide', id: row.id, approve: true });
+                              if (ok) setMessage('已批准。');
+                            }}
+                          >
+                            批准
+                          </button>
+                          <button
+                            type="button"
+                            className="min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                            onClick={async () => {
+                              const ok = await post({ action: 'decide', id: row.id, approve: false });
+                              if (ok) setMessage('已拒絕。');
+                            }}
+                          >
+                            拒絕
+                          </button>
+                        </div>
+                      </div>
+                    ) : null}
                   </li>
                 ))}
                 {pending.map((row) => (
@@ -318,45 +416,34 @@ export default function AdminOpsDesk() {
               </ul>
             )}
             <p className="mt-3 text-sm">
-              <a href="/admin/checkin" className="font-semibold text-[#082a2c] underline">
+              <a href="/admin/checkin" className="font-semibold text-[#082a2c] underline hover:text-[#e07d0a]">
                 活動簽到
               </a>
             </p>
           </section>
         ) : null}
 
-        {tab === 'list' ? (
+        {!loading && tab === 'list' ? (
           <section className="rounded-lg border border-[#d9e4e4] bg-white p-4">
             <h2 className="font-semibold text-[#082a2c]">上架</h2>
-            <p className="mt-1 text-sm text-[#3e5254]">改是否顯示。公開頁寫報名後再計。首次上架入待批，人按批准才生效。</p>
+            <p className="mt-1 text-sm text-[#3e5254]">改是否顯示。公開頁寫報名後再計。首次上架與改價入待批，等人在待批頁處理才生效。</p>
             {products.length === 0 ? (
               <p className="mt-2 text-sm text-[#3e5254]">未有上架項目。</p>
             ) : (
-              <>
-                <p className="mt-3 text-sm font-semibold text-[#082a2c]">封面</p>
-                <ul className="mt-2 space-y-3">
-                  {products.map((row) => (
-                    <li key={row.slug} className="flex gap-3 rounded-lg border border-[#d9e4e4] p-3 text-sm">
-                      {row.image ? (
-                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[#f0f4f4]">
-                          <Image
-                            src={row.image}
-                            alt={`${row.name}封面`}
-                            fill
-                            className="object-cover"
-                            sizes="64px"
-                          />
-                        </div>
-                      ) : null}
-                      <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-[#082a2c]">{row.name}</p>
-                        <p className="text-[#3e5254]">報名後再計</p>
-                        <p className="text-[#3e5254]">{row.qty == null ? '庫存未設' : `庫存 ${row.qty}`}</p>
-                        <p className="text-[#3e5254]">{row.listed ? '已上架' : '未上架'}</p>
+              <ul className="mt-3 space-y-3">
+                {products.map((row) => (
+                  <li key={row.slug} className="flex gap-3 rounded-lg border border-[#d9e4e4] p-3 text-sm">
+                    {row.image ? <Cover src={row.image} name={row.name} /> : null}
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-semibold text-[#082a2c]">{row.name}</p>
+                      <p className="text-[#3e5254]">報名後再計</p>
+                      <p className="text-[#3e5254]">{row.qty == null ? '庫存未設' : `庫存 ${row.qty}`}</p>
+                      <p className="text-[#3e5254]">{row.listed ? '已上架' : '未上架'}</p>
+                      <div className="mt-2 flex flex-wrap gap-2">
                         {row.listed ? (
                           <button
                             type="button"
-                            className="mt-2 min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                            className="min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
                             onClick={() => post({ action: 'hide', slug: row.slug })}
                           >
                             隱藏
@@ -364,54 +451,21 @@ export default function AdminOpsDesk() {
                         ) : (
                           <button
                             type="button"
-                            className="btn-primary mt-2"
+                            className="btn-primary"
                             onClick={() => post({ action: 'askList', slug: row.slug, name: row.name })}
                           >
                             申請上架
                           </button>
                         )}
+                        <button
+                          type="button"
+                          className="min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                          onClick={() => post({ action: 'askPrice', slug: row.slug, name: row.name })}
+                        >
+                          申請改價
+                        </button>
                       </div>
-                    </li>
-                  ))}
-                </ul>
-              </>
-            )}
-          </section>
-        ) : null}
-
-        {tab === 'stock' ? (
-          <section className="rounded-lg border border-[#d9e4e4] bg-white p-4">
-            <h2 className="font-semibold text-[#082a2c]">庫存</h2>
-            {products.length === 0 ? (
-              <p className="mt-2 text-sm text-[#3e5254]">暫無商品。</p>
-            ) : (
-              <ul className="mt-3 space-y-3">
-                {products.map((row) => (
-                  <li key={row.slug} className="rounded-lg border border-[#d9e4e4] p-3 text-sm">
-                    <p className="font-medium text-[#082a2c]">{row.name}</p>
-                    <p className="text-[#3e5254]">{row.qty == null ? '庫存未設' : row.qty}</p>
-                    <label className="mt-2 block">
-                      <span className="font-medium text-[#082a2c]">設定庫存</span>
-                      <input
-                        className="input-field mt-1 w-28"
-                        type="number"
-                        min={0}
-                        step={1}
-                        inputMode="numeric"
-                        value={stockDraft[row.slug] ?? (row.qty == null ? '' : String(row.qty))}
-                        onChange={(e) => setStockDraft((prev) => ({ ...prev, [row.slug]: e.target.value }))}
-                      />
-                    </label>
-                    <button
-                      type="button"
-                      className="mt-2 min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
-                      onClick={() => {
-                        const raw = stockDraft[row.slug] ?? (row.qty == null ? '' : String(row.qty));
-                        post({ action: 'stock', slug: row.slug, qty: raw === '' ? null : Number(raw) });
-                      }}
-                    >
-                      儲存
-                    </button>
+                    </div>
                   </li>
                 ))}
               </ul>
@@ -419,7 +473,60 @@ export default function AdminOpsDesk() {
           </section>
         ) : null}
 
-        {tab === 'orders' ? (
+        {!loading && tab === 'stock' ? (
+          <section className="rounded-lg border border-[#d9e4e4] bg-white p-4">
+            <h2 className="font-semibold text-[#082a2c]">庫存</h2>
+            {stockRows.length === 0 ? (
+              <p className="mt-2 text-sm text-[#3e5254]">暫無商品。</p>
+            ) : (
+              <ul className="mt-3 space-y-3">
+                {stockRows.map((row) => (
+                  <li key={row.slug} className="flex gap-3 rounded-lg border border-[#d9e4e4] p-3 text-sm">
+                    {row.image ? <Cover src={row.image} name={row.name} /> : null}
+                    <div className="min-w-0 flex-1">
+                      <button
+                        type="button"
+                        className="break-words text-left font-medium text-[#082a2c] underline hover:text-[#e07d0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                        onClick={() => setOpenStock((id) => (id === row.slug ? '' : row.slug))}
+                      >
+                        {row.name}
+                      </button>
+                      <p className="text-[#3e5254]">{row.qty == null ? '庫存未設' : row.qty}</p>
+                      {openStock === row.slug ? (
+                        <div className="mt-2">
+                          <label className="block">
+                            <span className="font-medium text-[#082a2c]">設定庫存</span>
+                            <input
+                              className="input-field mt-1 w-28"
+                              type="number"
+                              min={0}
+                              step={1}
+                              inputMode="numeric"
+                              value={stockDraft[row.slug] ?? (row.qty == null ? '' : String(row.qty))}
+                              onChange={(e) => setStockDraft((prev) => ({ ...prev, [row.slug]: e.target.value }))}
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            className="mt-2 min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                            onClick={() => {
+                              const raw = stockDraft[row.slug] ?? (row.qty == null ? '' : String(row.qty));
+                              post({ action: 'stock', slug: row.slug, qty: raw === '' ? null : Number(raw) });
+                            }}
+                          >
+                            儲存
+                          </button>
+                        </div>
+                      ) : null}
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        ) : null}
+
+        {!loading && tab === 'orders' ? (
           <section className="rounded-lg border border-[#d9e4e4] bg-white p-4">
             <h2 className="font-semibold text-[#082a2c]">訂單</h2>
             <label className="mt-3 block text-sm">
@@ -431,9 +538,18 @@ export default function AdminOpsDesk() {
                 autoComplete="off"
               />
             </label>
+            {orderQuery.trim() ? (
+              <button
+                type="button"
+                className="mt-2 min-h-11 rounded-lg border border-[#d9e4e4] px-3 text-sm hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                onClick={() => setOrderQuery('')}
+              >
+                清除
+              </button>
+            ) : null}
             {filteredOrders.length === 0 ? (
               <p className="mt-3 text-sm text-[#3e5254]">
-                {orderQuery.trim() ? `沒有符合「${orderQuery.trim()}」的訂單。` : '期間內 0 筆。'}
+                {orderQuery.trim() ? `「${orderQuery.trim()}」無符合項目` : '還沒有訂單'}
               </p>
             ) : (
               <ul className="mt-3 space-y-2">
@@ -447,11 +563,20 @@ export default function AdminOpsDesk() {
                       {sale.id}　{sale.customerName}
                     </button>
                     {openOrder === sale.id ? (
-                      <p className="mt-2 text-[#3e5254]">
-                        {sale.productName}　×{sale.qty}
-                        {sale.phone ? `　${sale.phone}` : ''}
-                        {sale.note ? `　${sale.note}` : ''}
-                      </p>
+                      <div className="mt-2 text-[#3e5254]">
+                        <p>
+                          {sale.productName}　×{sale.qty}　報名後再計
+                        </p>
+                        {sale.phone ? <p>{sale.phone}</p> : null}
+                        {sale.note ? <p className="break-words">{sale.note}</p> : null}
+                        <button
+                          type="button"
+                          className="mt-2 min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                          onClick={() => post({ action: 'askRefund', orderId: sale.id, name: sale.customerName })}
+                        >
+                          申請退款
+                        </button>
+                      </div>
                     ) : null}
                   </li>
                 ))}
@@ -460,7 +585,7 @@ export default function AdminOpsDesk() {
           </section>
         ) : null}
 
-        {tab === 'customers' ? (
+        {!loading && tab === 'customers' ? (
           <section className="rounded-lg border border-[#d9e4e4] bg-white p-4">
             <h2 className="font-semibold text-[#082a2c]">客戶</h2>
             <label className="mt-3 block text-sm">
@@ -472,24 +597,50 @@ export default function AdminOpsDesk() {
                 onChange={(e) => setCrmQuery(e.target.value)}
               />
             </label>
+            {crmQuery.trim() ? (
+              <button
+                type="button"
+                className="mt-2 min-h-11 rounded-lg border border-[#d9e4e4] px-3 text-sm hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                onClick={() => setCrmQuery('')}
+              >
+                清除
+              </button>
+            ) : null}
             {filteredCustomers.length === 0 ? (
               <p className="mt-3 text-sm text-[#3e5254]">
-                {crmQuery.trim() ? `沒有符合「${crmQuery.trim()}」的客戶。` : '還沒有客戶。收銀記下後會出現在這裡。'}
+                {crmQuery.trim() ? `「${crmQuery.trim()}」無符合項目` : '還沒有客戶'}
               </p>
             ) : (
               <ul className="mt-3 space-y-2">
-                {filteredCustomers.map((row) => (
-                  <li key={`${row.name}-${row.phone}-${row.lastAt}`} className="rounded-lg border border-[#d9e4e4] p-3 text-sm">
-                    <p className="font-semibold text-[#082a2c]">{row.name}</p>
-                    <p className="text-[#3e5254]">{row.phone || '未填電話'} · {row.source}</p>
-                  </li>
-                ))}
+                {filteredCustomers.map((row) => {
+                  const key = `${row.name}|${row.phone}|${row.lastAt}`;
+                  const last = lastSaleFor(row);
+                  return (
+                    <li key={key} className="rounded-lg border border-[#d9e4e4] p-3 text-sm">
+                      <button
+                        type="button"
+                        className="font-semibold text-[#082a2c] underline hover:text-[#e07d0a] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                        onClick={() => setOpenCustomer((id) => (id === key ? '' : key))}
+                      >
+                        {row.name}
+                      </button>
+                      <p className="text-[#3e5254]">{row.phone || '未填電話'} · {row.source}</p>
+                      {openCustomer === key ? (
+                        <p className="mt-2 text-[#3e5254]">
+                          {last
+                            ? `${last.id}　${last.productName}　×${last.qty}　報名後再計`
+                            : '還沒有訂單'}
+                        </p>
+                      ) : null}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </section>
         ) : null}
 
-        {tab === 'pos' ? (
+        {!loading && tab === 'pos' ? (
           <form onSubmit={recordSale} className="space-y-3 rounded-lg border border-[#d9e4e4] bg-white p-4">
             <h2 className="font-semibold text-[#082a2c]">現場收銀</h2>
             {listedProducts.length === 0 ? (
@@ -553,10 +704,10 @@ export default function AdminOpsDesk() {
           </form>
         ) : null}
 
-        {tab === 'dist' ? (
+        {!loading && tab === 'dist' ? (
           <section className="rounded-lg border border-[#d9e4e4] bg-white p-4">
             <h2 className="font-semibold text-[#082a2c]">分銷</h2>
-            <p className="mt-1 text-sm text-[#3e5254]">只記名稱與專屬碼。本頁不列佣金。</p>
+            <p className="mt-1 text-sm text-[#3e5254]">只記名稱與專屬碼。先到推薦頁產生推薦碼。</p>
             <form
               className="mt-3 space-y-2"
               onSubmit={async (event) => {
@@ -576,7 +727,7 @@ export default function AdminOpsDesk() {
               </button>
             </form>
             {distributors.length === 0 ? (
-              <p className="mt-3 text-sm text-[#3e5254]">還沒有分銷員。</p>
+              <p className="mt-3 text-sm text-[#3e5254]">還沒有分銷員。先到推薦頁產生推薦碼。</p>
             ) : (
               <ul className="mt-3 space-y-2">
                 {distributors.map((row) => (
@@ -588,11 +739,13 @@ export default function AdminOpsDesk() {
             )}
             {codes.length ? (
               <p className="mt-3 text-sm text-[#3e5254]">推薦碼：{codes.join('、')}</p>
-            ) : null}
+            ) : (
+              <p className="mt-3 text-sm text-[#3e5254]">先到推薦頁產生推薦碼。</p>
+            )}
           </section>
         ) : null}
 
-        {tab === 'report' ? (
+        {!loading && tab === 'report' ? (
           <section className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               {[
@@ -607,17 +760,17 @@ export default function AdminOpsDesk() {
                 </div>
               ))}
             </div>
-            <p className="text-sm text-[#3e5254]">報表只計本站收銀筆數。公開頁不寫價錢。</p>
+            <p className="text-sm text-[#3e5254]">報表只計本站收銀筆數。公開頁不寫價錢。無單時見 0。</p>
             <button type="button" className="btn-primary" onClick={exportCsv}>
               匯出 CSV
             </button>
           </section>
         ) : null}
 
-        {tab === 'ai' ? (
+        {!loading && tab === 'ai' ? (
           <section className="rounded-lg border border-[#d9e4e4] bg-white p-4">
             <h2 className="font-semibold text-[#082a2c]">AI 管理</h2>
-            <p className="mt-1 text-sm text-[#3e5254]">只列缺圖、缺欄、低庫存。不會自己上架。</p>
+            <p className="mt-1 text-sm text-[#3e5254]">只列缺圖、缺欄、低庫存。不會自己處理待批。</p>
             {aiRows.length === 0 ? (
               <p className="mt-3 text-sm text-[#3e5254]">沒有缺項。</p>
             ) : (
@@ -632,25 +785,7 @@ export default function AdminOpsDesk() {
           </section>
         ) : null}
       </div>
-      <nav
-        className="fixed inset-x-0 bottom-0 z-20 border-t border-[#d9e4e4] bg-white pb-[env(safe-area-inset-bottom)]"
-        aria-label="後台底欄"
-      >
-        <div className="mx-auto grid max-w-5xl grid-cols-5">
-          {SHELL.map((item) => (
-            <button
-              key={item.key}
-              type="button"
-              onClick={() => setTab(item.key)}
-              className={`min-h-14 text-xs font-semibold hover:bg-[#f0f4f4] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-[#f7931e] ${
-                tab === item.key ? 'bg-[#f7931e] text-[#082a2c]' : 'text-[#3e5254]'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </nav>
+      <ShellNav lang="zh-hk" />
     </div>
   );
 }
