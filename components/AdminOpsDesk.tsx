@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 
 type Tab =
@@ -21,6 +22,7 @@ type Product = {
   qty: number | null;
   listed: boolean;
   hasPhoto: boolean;
+  image: string | null;
   category: string;
 };
 type Sale = {
@@ -330,33 +332,49 @@ export default function AdminOpsDesk() {
             {products.length === 0 ? (
               <p className="mt-2 text-sm text-[#3e5254]">未有上架項目。</p>
             ) : (
-              <ul className="mt-3 space-y-3">
-                {products.map((row) => (
-                  <li key={row.slug} className="rounded-lg border border-[#d9e4e4] p-3 text-sm">
-                    <p className="font-semibold text-[#082a2c]">{row.name}</p>
-                    <p className="text-[#3e5254]">報名後再計</p>
-                    <p className="text-[#3e5254]">{row.qty == null ? '庫存未設' : `庫存 ${row.qty}`}</p>
-                    <p className="text-[#3e5254]">{row.listed ? '已上架' : '未上架'}</p>
-                    {row.listed ? (
-                      <button
-                        type="button"
-                        className="mt-2 min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
-                        onClick={() => post({ action: 'hide', slug: row.slug })}
-                      >
-                        隱藏
-                      </button>
-                    ) : (
-                      <button
-                        type="button"
-                        className="btn-primary mt-2"
-                        onClick={() => post({ action: 'askList', slug: row.slug, name: row.name })}
-                      >
-                        申請上架
-                      </button>
-                    )}
-                  </li>
-                ))}
-              </ul>
+              <>
+                <p className="mt-3 text-sm font-semibold text-[#082a2c]">封面</p>
+                <ul className="mt-2 space-y-3">
+                  {products.map((row) => (
+                    <li key={row.slug} className="flex gap-3 rounded-lg border border-[#d9e4e4] p-3 text-sm">
+                      {row.image ? (
+                        <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[#f0f4f4]">
+                          <Image
+                            src={row.image}
+                            alt={`${row.name}封面`}
+                            fill
+                            className="object-cover"
+                            sizes="64px"
+                          />
+                        </div>
+                      ) : null}
+                      <div className="min-w-0 flex-1">
+                        <p className="font-semibold text-[#082a2c]">{row.name}</p>
+                        <p className="text-[#3e5254]">報名後再計</p>
+                        <p className="text-[#3e5254]">{row.qty == null ? '庫存未設' : `庫存 ${row.qty}`}</p>
+                        <p className="text-[#3e5254]">{row.listed ? '已上架' : '未上架'}</p>
+                        {row.listed ? (
+                          <button
+                            type="button"
+                            className="mt-2 min-h-11 rounded-lg border border-[#d9e4e4] px-3 hover:border-[#f7931e] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]"
+                            onClick={() => post({ action: 'hide', slug: row.slug })}
+                          >
+                            隱藏
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            className="btn-primary mt-2"
+                            onClick={() => post({ action: 'askList', slug: row.slug, name: row.name })}
+                          >
+                            申請上架
+                          </button>
+                        )}
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </>
             )}
           </section>
         ) : null}

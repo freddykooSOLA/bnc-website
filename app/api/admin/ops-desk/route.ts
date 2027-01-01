@@ -33,6 +33,7 @@ function catalogRows() {
       qty: stock?.qty ?? null,
       listed: isListed(product.slug, product.listed === true),
       hasPhoto: Boolean(product.image),
+      image: product.image || null,
       category: product.category,
     };
   });
