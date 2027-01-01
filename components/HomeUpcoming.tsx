@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { LeagueEvent } from "@/lib/events-catalog";
 import { eventSlipClock, eventSlipStatus, upcomingPublishedEvents } from "@/lib/home-events";
 import { listFeaturedCompetitions, competitionDetailPath } from "@/lib/competitions";
-import { publicShopProducts } from "@/lib/shop-catalog";
+import { publicPriceLabel, publicShopProducts } from "@/lib/shop-catalog";
 import HomeFunctionGrid from "@/components/HomeFunctionGrid";
 import CatalogRail from "@/components/CatalogRail";
 import type { Lang } from "@/types";
@@ -197,12 +197,12 @@ export default async function HomeUpcoming({ lang, query = "" }: { lang: Lang; q
               label={copy.shop}
               subtitle={copy.shopSub}
               href={`/${lang}/shop`}
-              color="#c45f00"
+              color="#f7931e"
               allLabel={copy.all}
               items={products.map((p) => ({
                 id: p.slug,
                 title: p.name[lang],
-                price: p.priceConfirmed ? `HK$${p.samplePriceHkd}` : `HK$${p.samplePriceHkd}`,
+                price: publicPriceLabel(lang),
                 href: `/${lang}/shop/product/${p.slug}`,
                 image: p.image || COURT,
               }))}

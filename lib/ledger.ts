@@ -32,6 +32,7 @@ export interface ShopOrder {
   lines: OrderLine[];
   sampleTotalHkd: number;
   status: 'mock_unpaid';
+  referralCode?: string;
 }
 
 export interface EventRegistration {

@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Lang } from '@/types';
 import type { ShopProduct } from '@/lib/shop-catalog';
-import { formatHkd } from '@/lib/shop-catalog';
+import { publicPriceLabel } from '@/lib/shop-catalog';
 import { SECTION_COPY } from '@/lib/section-copy';
 import { addLine } from '@/lib/cart-client';
 
@@ -22,7 +22,7 @@ export default function AddToCartForm({
   const [teamName, setTeamName] = useState('');
   const [qty, setQty] = useState(product.limitOnce ? 1 : 1);
   const [message, setMessage] = useState('');
-  const confirmed = product.priceConfirmed === true;
+  const priceLabel = publicPriceLabel(lang);
 
   function onSubmit(event: React.FormEvent) {
     event.preventDefault();
@@ -40,16 +40,7 @@ export default function AddToCartForm({
 
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      {confirmed && product.compareAtHkd ? (
-        <p className="text-sm">
-          <span className="text-[#3e5254] line-through">{formatHkd(product.compareAtHkd)}</span>
-          <span className="ml-3 font-heading text-2xl font-bold text-[#082a2c]">
-            {formatHkd(product.samplePriceHkd)}
-          </span>
-        </p>
-      ) : confirmed ? (
-        <p className="font-heading text-2xl font-bold text-[#082a2c]">{formatHkd(product.samplePriceHkd)}</p>
-      ) : null}
+      <p className="font-heading text-2xl font-bold text-[#082a2c]">{priceLabel}</p>
 
       {product.sizes.length > 0 && (
         <label className="block text-sm">

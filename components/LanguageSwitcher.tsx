@@ -31,7 +31,7 @@ export default function LanguageSwitcher({ lang }: LanguageSwitcherProps) {
           key={l}
           href={getLangPath(l)}
           aria-current={l === lang ? "page" : undefined}
-          className={`rounded-md px-2 py-1 text-xs font-semibold hover:underline ${
+          className={`rounded-md px-2 py-1 text-xs font-semibold hover:underline hover:text-[#b86308] ${
             l === lang
               ? "bg-[#f7931e] text-[#082a2c]"
               : "text-[#3e5254] hover:text-[#f7931e]"

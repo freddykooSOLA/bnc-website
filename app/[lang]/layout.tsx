@@ -51,7 +51,7 @@ export default async function LangLayout({
         dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
       />
       <SessionProvider>
-        <div className="flex min-h-screen flex-col pb-[calc(4rem+1px+env(safe-area-inset-bottom))] xl:pb-0">
+        <div className="flex min-h-screen flex-col pb-[calc(4rem+1px+env(safe-area-inset-bottom))]">
           <Header lang={lang} config={config} />
           <ShellNav lang={lang} />
           <main className="flex-1">{children}</main>

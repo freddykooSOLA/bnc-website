@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import type { LeagueConfig } from '@/types';
 import { extractZhHkFields } from '@/lib/config-helpers';
 import type { SiteConfig } from '@/types';
+import AdminPendingStrip from '@/components/AdminPendingStrip';
 
 interface AdminDashboardProps {
   initialConfig: SiteConfig;
@@ -117,6 +118,9 @@ export default function AdminDashboard({ initialConfig }: AdminDashboardProps) {
       <header className="bg-primary text-white px-6 py-4 flex items-center justify-between">
         <h1 className="font-bold text-lg">BNC 管理後台</h1>
         <div className="flex items-center gap-4">
+          <a href="/admin/shop" className="text-sm text-white/70 hover:text-white">
+            商城後台
+          </a>
           <a href="/admin/checkin" className="text-sm text-white/70 hover:text-white">
             活動簽到
           </a>
@@ -131,6 +135,7 @@ export default function AdminDashboard({ initialConfig }: AdminDashboardProps) {
           </button>
         </div>
       </header>
+      <AdminPendingStrip />
 
       <div className="flex flex-col md:flex-row">
         <aside className="w-full md:w-56 bg-white border-r border-gray-200 p-4 shrink-0">

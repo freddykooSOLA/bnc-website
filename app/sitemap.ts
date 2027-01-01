@@ -15,6 +15,9 @@ export const revalidate = 300;
 const STATIC_PAGES = [
   '',
   '/about',
+  '/faq',
+  '/privacy',
+  '/referral',
   '/matches',
   '/hall-of-fame',
   '/news',

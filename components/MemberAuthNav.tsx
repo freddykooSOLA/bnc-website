@@ -27,7 +27,7 @@ export default function MemberAuthNav({ lang, brand = false }: { lang: Lang; bra
         href={`/${lang}/account`}
         className={
           brand
-            ? "bnc-login-chip inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-sm font-bold text-white xl:inline-flex"
+            ? "bnc-login-chip inline-flex min-h-11 items-center whitespace-nowrap rounded-xl px-3 text-sm font-bold text-white hover:brightness-110 xl:inline-flex"
             : "inline-flex min-h-11 items-center whitespace-nowrap px-1 text-sm font-semibold text-[#082a2c] hover:text-[#f7931e] xl:hidden"
         }
       >

@@ -23,7 +23,7 @@ export interface ShopProduct {
   teamName: boolean;
   /** 公開商城只列出 true。示例貨留在程式裡，不出現在貨架。 */
   listed?: boolean;
-  /** true 時畫面寫 HK$，不再寫「售價待確認」。 */
+  /** 公開面不寫數字價錢；此欄只給內部結帳紀錄。 */
   priceConfirmed?: boolean;
   /** 每個電話號碼只能落單一張。 */
   limitOnce?: boolean;
@@ -58,18 +58,18 @@ export const SHOP_CATEGORIES: {
     id: 'recovery',
     name: { 'zh-hk': '復康用品', 'zh-cn': '复康用品', en: 'Recovery' },
     blurb: {
-      'zh-hk': 'OKACHI 按摩儀。售價已定，落單後以 FPS 付款。',
-      'zh-cn': 'OKACHI 按摩仪。售价已定，落单后以 FPS 付款。',
-      en: 'OKACHI massagers. Prices are set. Pay by FPS after you place the order.',
+      'zh-hk': 'OKACHI 按摩儀。價錢報名後再計。',
+      'zh-cn': 'OKACHI 按摩仪。价钱报名后再计。',
+      en: 'OKACHI massagers. Ask after signup.',
     },
   },
   {
     id: 'offers',
     name: { 'zh-hk': '優惠', 'zh-cn': '优惠', en: 'Offers' },
     blurb: {
-      'zh-hk': '會員體驗價。每人限用一次。',
-      'zh-cn': '会员体验价。每人限用一次。',
-      en: 'Member trial price. Once per person.',
+      'zh-hk': '會員體驗。每人限用一次。價錢報名後再計。',
+      'zh-cn': '会员体验。每人限用一次。价钱报名后再计。',
+      en: 'Member trial. Once per person. Ask after signup.',
     },
   },
   {
@@ -161,9 +161,9 @@ export const SHOP_PRODUCTS: ShopProduct[] = [
       en: 'Rehab Motion physiotherapy offer',
     },
     summary: {
-      'zh-hk': '原價 HK$1,200。BNC 會員體驗價 HK$600／次。每人限用一次。',
-      'zh-cn': '原价 HK$1,200。BNC 会员体验价 HK$600／次。每人限用一次。',
-      en: 'Was HK$1,200. BNC member trial price HK$600 per session. Once per person.',
+      'zh-hk': 'BNC 會員體驗療程。每人限用一次。價錢報名後再計。',
+      'zh-cn': 'BNC 会员体验疗程。每人限用一次。价钱报名后再计。',
+      en: 'BNC member trial session. Once per person. Ask after signup.',
     },
     samplePriceHkd: 600,
     sizes: [],
@@ -327,8 +327,13 @@ export function formatHkd(amount: number) {
   return `HK$${amount.toLocaleString('en-HK')}`;
 }
 
-export function samplePriceLabel(lang: Lang, hkd: number) {
-  if (lang === 'en') return `Sample HKD ${hkd}`;
-  if (lang === 'zh-cn') return `示例 HKD ${hkd}`;
-  return `示例 HKD ${hkd}`;
+/** 公開頁價錢：不寫數字、不估價。 */
+export function publicPriceLabel(lang: Lang) {
+  if (lang === 'en') return 'Ask after signup';
+  if (lang === 'zh-cn') return '报名后再计';
+  return '報名後再計';
+}
+
+export function samplePriceLabel(lang: Lang, _hkd: number) {
+  return publicPriceLabel(lang);
 }

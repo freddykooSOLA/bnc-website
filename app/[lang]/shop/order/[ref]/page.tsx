@@ -5,7 +5,7 @@ import { isValidLang } from '@/lib/i18n';
 import { SECTION_COPY } from '@/lib/section-copy';
 import { findOrder } from '@/lib/ledger';
 import { isRef } from '@/lib/codes';
-import { formatHkd } from '@/lib/shop-catalog';
+import { publicPriceLabel } from '@/lib/shop-catalog';
 import type { Lang } from '@/types';
 import EventPaymentInstructions from '@/components/EventPaymentInstructions';
 
@@ -37,11 +37,11 @@ export default async function OrderPage({ params }: { params: { lang: string; re
               <p className="text-sm text-[#3e5254]">
                 {[line.size, line.color, line.teamName].filter(Boolean).join(' · ')}
               </p>
-              <p className="text-sm font-semibold">{formatHkd(line.samplePriceHkd * line.qty)}</p>
+              <p className="text-sm font-semibold">{publicPriceLabel(lang)}</p>
             </li>
           ))}
         </ul>
-        <p className="mt-4 font-heading text-xl font-bold text-[#082a2c]">{formatHkd(order.sampleTotalHkd)}</p>
+        <p className="mt-4 font-heading text-xl font-bold text-[#082a2c]">{publicPriceLabel(lang)}</p>
         <div className="mt-6">
           <EventPaymentInstructions lang={lang} />
         </div>

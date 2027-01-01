@@ -15,11 +15,15 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
   const [note, setNote] = useState('');
+  const [referralCode, setReferralCode] = useState('');
   const [error, setError] = useState('');
   const [pending, setPending] = useState(false);
 
   useEffect(() => {
     setLines(readCart());
+    const params = new URLSearchParams(window.location.search);
+    const ref = params.get('ref');
+    if (ref) setReferralCode(ref);
   }, []);
 
   async function onSubmit(event: React.FormEvent) {
@@ -30,7 +34,7 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
       const response = await fetch('/api/shop/checkout', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, phone, email, note, lines, lang }),
+        body: JSON.stringify({ name, phone, email, note, lines, lang, referralCode }),
       });
       const data = await response.json();
       if (!response.ok) {
@@ -78,7 +82,13 @@ export default function CheckoutForm({ lang }: { lang: Lang }) {
         <span className="font-medium text-[#082a2c]">{copy.note}</span>
         <textarea value={note} maxLength={400} onChange={(event) => setNote(event.target.value)} className="input-field mt-1" rows={3} />
       </label>
-      {error && <p className="text-sm text-red-600">{error}</p>}
+      <label className="block text-sm">
+        <span className="font-medium text-[#082a2c]">
+          {lang === 'en' ? 'Referral code (optional)' : lang === 'zh-cn' ? '推荐码（可选）' : '推薦碼（可選）'}
+        </span>
+        <input value={referralCode} onChange={(event) => setReferralCode(event.target.value)} className="input-field mt-1" />
+      </label>
+      {error && <p className="text-sm text-[#082a2c]">{error}</p>}
       <button type="submit" className="btn-primary" disabled={pending}>
         {copy.placeOrder}
       </button>

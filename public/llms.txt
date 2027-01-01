@@ -1,6 +1,6 @@
 # BNC League (BNC 籃球聯賽)
 
-> Hong Kong local basketball league brand hosted by SUPER LEARNING (https://www.suhksport.com/). Official site for schedules, standings, match results, and league news.
+> Hong Kong local basketball league. Official site for schedules, standings, match results, registration, shop, and league news. Fees are confirmed after signup.
 
 ## Main pages
 
@@ -9,8 +9,18 @@
 - [English home](https://bncleague.com/en)
 - [比賽 / Matches](https://bncleague.com/zh-hk/matches)
 - [關於我們 / About](https://bncleague.com/zh-hk/about)
-- [常見問題 / FAQ](https://bncleague.com/zh-hk/about)
+- [常見問題 / FAQ](https://bncleague.com/zh-hk/faq)
+- [活動 / Events](https://bncleague.com/zh-hk/events)
+- [賽事 / Competitions](https://bncleague.com/zh-hk/competitions)
+- [商城 / Shop](https://bncleague.com/zh-hk/shop)
+- [商城條款 / Shop terms](https://bncleague.com/zh-hk/shop/terms)
+- [私隱 / Privacy](https://bncleague.com/zh-hk/privacy)
+- [推薦碼 / Referral](https://bncleague.com/zh-hk/referral)
 - [賽事新聞 / News](https://bncleague.com/zh-hk/news)
+
+## Refunds
+
+- After receiving goods, pickup, or service confirmation, a refund may be requested within 7 days.
 
 ## Data
 

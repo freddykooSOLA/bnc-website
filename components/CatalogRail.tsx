@@ -37,7 +37,7 @@ export default function CatalogRail({
           </div>
           {subtitle ? <p className="mt-0.5 pl-3 text-sm font-medium" style={{ color }}>{subtitle}</p> : null}
         </div>
-        <Link href={href} className="shrink-0 text-sm font-semibold text-[#082a2c] underline-offset-2 hover:underline">
+        <Link href={href} className="shrink-0 text-sm font-semibold text-[#082a2c] underline-offset-2 hover:underline hover:text-[#b86308]">
           {allLabel}
         </Link>
       </div>

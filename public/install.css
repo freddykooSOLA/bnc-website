@@ -1,10 +1,10 @@
 /* HQ-144 安裝提示。細條通知；色用該站既有色。 */
 .jere-install {
-  --jere-install-bg: #1A1A1A;
-  --jere-install-fg: #FFFFFF;
+  --jere-install-bg: #082a2c;
+  --jere-install-fg: #ffffff;
   --jere-install-line: #f7931e;
   --jere-install-go-bg: #f7931e;
-  --jere-install-go-fg: #1A1A1A;
+  --jere-install-go-fg: #082a2c;
   --jere-install-later-fg: #FFFFFF;
   position: fixed;
   z-index: 80;
@@ -79,7 +79,7 @@
   .jere-install {
     left: auto;
     right: 20px;
-    bottom: 20px;
+    bottom: calc(64px + env(safe-area-inset-bottom, 0px));
     width: 360px;
     margin-inline: 0;
   }

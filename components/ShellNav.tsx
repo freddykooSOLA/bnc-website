@@ -58,14 +58,14 @@ function Icon({ name, active }: { name: ShellKey; active: boolean }) {
   return <svg {...common}>{paths[name]}</svg>;
 }
 
-/** 手機淺色底欄。當前項是實心橙色圖示，整格不塗品牌色。1280 由頂欄文字導航，不設左欄。 */
+/** 淺色底欄。當前項是實心橙色圖示，整格不塗品牌色。1280 首頁殼仍見底欄。 */
 export default function ShellNav({ lang }: { lang: Lang }) {
   const pathname = usePathname() || `/${lang}`;
 
   return (
     <nav
       aria-label={NAV_LABEL[lang]}
-      className="fixed inset-x-0 bottom-0 z-50 border-t border-[#082a2c]/15 bg-[#ffffff] xl:hidden"
+      className="fixed inset-x-0 bottom-0 z-50 border-t border-[#082a2c]/15 bg-[#ffffff]"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <ul className="grid grid-cols-5">

@@ -54,6 +54,18 @@ export default function Footer({ lang, config }: FooterProps) {
             <Link href={`/${lang}/about`} className="text-sm text-white/80 hover:text-[#f7931e] hover:underline">
               {config.nav.about[lang]}
             </Link>
+            <Link href={`/${lang}/faq`} className="mt-1 block text-sm text-white/80 hover:text-[#f7931e] hover:underline">
+              {lang === 'en' ? 'FAQ' : lang === 'zh-cn' ? '常见问题' : '常見問題'}
+            </Link>
+            <Link href={`/${lang}/privacy`} className="mt-1 block text-sm text-white/80 hover:text-[#f7931e] hover:underline">
+              {lang === 'en' ? 'Privacy' : lang === 'zh-cn' ? '隐私' : '私隱'}
+            </Link>
+            <Link href={`/${lang}/shop/terms`} className="mt-1 block text-sm text-white/80 hover:text-[#f7931e] hover:underline">
+              {lang === 'en' ? 'Shop terms' : lang === 'zh-cn' ? '商城条款' : '商城條款'}
+            </Link>
+            <Link href={`/${lang}/referral`} className="mt-1 block text-sm text-white/80 hover:text-[#f7931e] hover:underline">
+              {lang === 'en' ? 'Referral' : lang === 'zh-cn' ? '推荐码' : '推薦碼'}
+            </Link>
             <a
               href={homeNavHref('kit', lang, false)}
               target="_blank"

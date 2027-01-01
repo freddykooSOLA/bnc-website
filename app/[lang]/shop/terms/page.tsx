@@ -11,7 +11,15 @@ import type { Lang } from '@/types';
 
 const HEAD: Record<
   Lang,
-  { title: string; pay: string; offer: string; ship: string; returns: string; missing: string }
+  {
+    title: string;
+    pay: string;
+    offer: string;
+    ship: string;
+    returns: string;
+    missing: string;
+    refund: string;
+  }
 > = {
   'zh-hk': {
     title: '商城條款',
@@ -19,7 +27,8 @@ const HEAD: Record<
     offer: '優惠',
     ship: '運費',
     returns: '退換',
-    missing: '落單頁未列此項',
+    missing: '運費報名後再計。',
+    refund: '收貨、取貨或服務確認後 7 日內可申請退款。',
   },
   'zh-cn': {
     title: '商城条款',
@@ -27,7 +36,8 @@ const HEAD: Record<
     offer: '优惠',
     ship: '运费',
     returns: '退换',
-    missing: '落单页未列此项',
+    missing: '运费报名后再计。',
+    refund: '收货、取货或服务确认后 7 日内可申请退款。',
   },
   en: {
     title: 'Shop terms',
@@ -35,7 +45,8 @@ const HEAD: Record<
     offer: 'Offers',
     ship: 'Shipping',
     returns: 'Returns',
-    missing: 'Not listed on the order page.',
+    missing: 'Ask after signup.',
+    refund: 'You may apply for a refund within 7 days after receiving goods, pickup, or service confirmation.',
   },
 };
 
@@ -74,7 +85,7 @@ export default function ShopTermsPage({ params }: { params: { lang: string } }) 
       <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
         <Link
           href={`/${lang}/shop`}
-          className="inline-flex min-h-11 items-center text-sm font-semibold text-[#082a2c] underline"
+          className="inline-flex min-h-11 items-center text-sm font-semibold text-[#082a2c] underline hover:text-[#b86308]"
         >
           {copy.shop}
         </Link>
@@ -96,7 +107,7 @@ export default function ShopTermsPage({ params }: { params: { lang: string } }) 
           </section>
           <section className="rounded-lg border border-[#d9e4e4] bg-white p-4">
             <h2 className="font-semibold text-[#082a2c]">{head.returns}</h2>
-            <p className="mt-2 text-sm leading-6 text-[#082a2c]">{head.missing}</p>
+            <p className="mt-2 text-sm leading-6 text-[#082a2c]">{head.refund}</p>
           </section>
         </div>
       </div>

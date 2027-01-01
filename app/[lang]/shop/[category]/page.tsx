@@ -8,8 +8,8 @@ import { generatePageMetadata } from '@/lib/seo';
 import { SECTION_COPY } from '@/lib/section-copy';
 import { SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
 import {
-  formatHkd,
   getCategory,
+  publicPriceLabel,
   publicProductsInCategory,
   type ShopCategoryId,
   type ShopProduct,
@@ -45,14 +45,7 @@ function ProductCard({ lang, product, href }: { lang: Lang; product: ShopProduct
       ) : null}
       {product.sku ? <p className="text-xs text-[#3e5254]">{product.sku}</p> : null}
       <h2 className="mt-1 font-semibold leading-snug">{product.name[lang]}</h2>
-      {product.compareAtHkd ? (
-        <p className="mt-auto pt-3 text-sm">
-          <span className="text-[#3e5254] line-through">{formatHkd(product.compareAtHkd)}</span>
-          <span className="ml-2 font-heading text-lg font-bold">{formatHkd(product.samplePriceHkd)}</span>
-        </p>
-      ) : (
-        <p className="mt-auto pt-3 font-heading text-lg font-bold">{formatHkd(product.samplePriceHkd)}</p>
-      )}
+      <p className="mt-auto pt-3 font-heading text-lg font-bold">{publicPriceLabel(lang)}</p>
     </Link>
   );
 }

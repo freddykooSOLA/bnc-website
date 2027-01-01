@@ -32,9 +32,9 @@ export interface Competition {
 }
 
 export const FEE_TBD: LocalizedString = {
-  'zh-hk': '報名費稍後公佈',
-  'zh-cn': '报名费稍后公布',
-  en: 'Entry fee to be announced',
+  'zh-hk': '報名後再計',
+  'zh-cn': '报名后再计',
+  en: 'Ask after signup',
 };
 
 export function competitionFeeLabel(competition: Competition, lang: Lang): string {
@@ -90,9 +90,9 @@ export const COMPETITIONS: Competition[] = [
     registerBy: '2026-12-31',
     rosterBy: '2027-01-31',
     fee: {
-      'zh-hk': '每間會員銀行 HK$10,000（每隊 6 至 8 場，平均 7 場）',
-      'zh-cn': '每间会员银行 HK$10,000（每队 6 至 8 场，平均 7 场）',
-      en: 'HK$10,000 per member bank (6–8 games per team, 7 on average)',
+      'zh-hk': '報名後再計（每隊 6 至 8 場，平均 7 場）',
+      'zh-cn': '报名后再计（每队 6 至 8 场，平均 7 场）',
+      en: 'Ask after signup (6–8 games per team, 7 on average)',
     },
     chequePayee: {
       'zh-hk': '劃線支票抬頭「Superlearning (Hong Kong) Limited」',
@@ -269,9 +269,9 @@ export const COMPETITIONS: Competition[] = [
           'Register online on this site; rosters of 4–6 players. Closes 27 Nov 2026, 11:59 pm HKT or when 16 teams are filled (additional teams go on the reserve list). Group draw live on Instagram on 28 Nov. If fewer than 12 teams register, the organiser may cancel and refund all fees.',
       },
       {
-        'zh-hk': '每隊報名費撥捐 HK$200 予慈善機構（機構稍後公佈）。',
-        'zh-cn': '每队报名费拨捐 HK$200 予慈善机构（机构稍后公布）。',
-        en: 'HK$200 of each team entry fee is donated to a charity (organisation to be announced).',
+        'zh-hk': '每隊報名後，部分費用撥捐慈善機構（機構稍後公佈）。',
+        'zh-cn': '每队报名后，部分费用拨捐慈善机构（机构稍后公布）。',
+        en: 'After each team registers, part of the fee is donated to a charity (organisation to be announced).',
       },
       {
         'zh-hk':

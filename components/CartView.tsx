@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Lang } from '@/types';
 import { SECTION_COPY } from '@/lib/section-copy';
-import { formatHkd, getProduct } from '@/lib/shop-catalog';
+import { getProduct, publicPriceLabel } from '@/lib/shop-catalog';
 import { readCart, removeLine, updateQty, type CartLine } from '@/lib/cart-client';
 
 export default function CartView({ lang }: { lang: Lang }) {
@@ -29,10 +29,7 @@ export default function CartView({ lang }: { lang: Lang }) {
     );
   }
 
-  const total = lines.reduce((sum, line) => {
-    const product = getProduct(line.slug);
-    return sum + (product?.listed ? product.samplePriceHkd * line.qty : 0);
-  }, 0);
+  const priceLabel = publicPriceLabel(lang);
 
   return (
     <div className="space-y-4">
@@ -40,7 +37,6 @@ export default function CartView({ lang }: { lang: Lang }) {
         const product = getProduct(line.slug);
         if (!product?.listed) return null;
         const color = product.colors.find((item) => item.id === line.color);
-        const lineTotal = product.samplePriceHkd * line.qty;
         return (
           <div
             key={`${line.slug}-${index}`}
@@ -51,14 +47,7 @@ export default function CartView({ lang }: { lang: Lang }) {
               <p className="text-sm text-[#3e5254]">
                 {[line.size, color?.label[lang], line.teamName].filter(Boolean).join(' · ')}
               </p>
-              {product.compareAtHkd && product.limitOnce ? (
-                <p className="mt-1 text-sm">
-                  <span className="text-[#3e5254] line-through">{formatHkd(product.compareAtHkd)}</span>
-                  <span className="ml-2 font-semibold">{formatHkd(lineTotal)}</span>
-                </p>
-              ) : (
-                <p className="mt-1 text-sm font-semibold">{formatHkd(lineTotal)}</p>
-              )}
+              <p className="mt-1 text-sm font-semibold">{priceLabel}</p>
             </div>
             <div className="flex items-center gap-3">
               {product.limitOnce ? (
@@ -84,7 +73,7 @@ export default function CartView({ lang }: { lang: Lang }) {
           </div>
         );
       })}
-      <p className="font-heading text-xl font-bold text-[#082a2c]">{formatHkd(total)}</p>
+      <p className="font-heading text-xl font-bold text-[#082a2c]">{priceLabel}</p>
       <Link href={`/${lang}/shop/checkout`} className="btn-primary">
         {copy.checkout}
       </Link>

@@ -8,7 +8,7 @@ import { generatePageMetadata } from '@/lib/seo';
 import { SECTION_COPY } from '@/lib/section-copy';
 import { SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
 import {
-  formatHkd,
+  publicPriceLabel,
   publicShopCategories,
   publicShopProducts,
   type ShopProduct,
@@ -75,10 +75,7 @@ function OfferCard({
       ) : null}
       <h2 className="mt-2 font-heading text-xl font-bold leading-snug text-balance">{product.name[lang]}</h2>
       <p className="mt-2 text-sm text-[#3e5254]">{product.summary[lang]}</p>
-      <p className="mt-auto pt-3 text-sm">
-        <span className="text-[#3e5254] line-through">{formatHkd(product.compareAtHkd ?? 0)}</span>
-        <span className="ml-3 font-heading text-2xl font-bold text-[#082a2c]">{formatHkd(product.samplePriceHkd)}</span>
-      </p>
+      <p className="mt-auto pt-3 font-heading text-lg font-bold text-[#082a2c]">{publicPriceLabel(lang)}</p>
     </Link>
   );
 }
@@ -113,7 +110,7 @@ function ProductCard({
       ) : null}
       {product.sku ? <p className="text-xs text-[#3e5254]">{product.sku}</p> : null}
       <h2 className="mt-1 font-semibold leading-snug text-balance">{product.name[lang]}</h2>
-      <p className="mt-auto pt-3 font-heading text-lg font-bold">{formatHkd(product.samplePriceHkd)}</p>
+      <p className="mt-auto pt-3 font-heading text-lg font-bold">{publicPriceLabel(lang)}</p>
     </Link>
   );
 }
@@ -135,14 +132,14 @@ export default function ShopPage({ params }: { params: { lang: string } }) {
           <h1 className="font-heading text-2xl font-bold text-balance text-[#082a2c]">{copy.shop}</h1>
           <Link
             href={`/${lang}/shop/cart`}
-            className="inline-flex min-h-11 items-center text-sm font-semibold text-[#082a2c] underline"
+            className="inline-flex min-h-11 items-center text-sm font-semibold text-[#082a2c] underline hover:text-[#b86308]"
           >
             {copy.cart}
           </Link>
         </div>
         <Link
           href={`/${lang}/shop/terms`}
-          className="mb-3 inline-flex min-h-11 items-center rounded-lg bg-[#f7931e] px-3 text-sm font-semibold text-[#082a2c]"
+          className="mb-3 inline-flex min-h-11 items-center rounded-lg bg-[#f7931e] px-3 text-sm font-semibold text-[#082a2c] hover:bg-[#e07d0a]"
         >
           {TERMS_LABEL[lang]}
         </Link>

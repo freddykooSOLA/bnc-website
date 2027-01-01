@@ -17,11 +17,13 @@ export function buildOrder(body: {
   note?: unknown;
   lines?: CheckoutLineInput[];
   lang?: Lang;
+  referralCode?: unknown;
 }) {
   const name = clip(body.name, 80);
   const phone = clip(body.phone, 40);
   const email = clip(body.email, 120);
   const note = clip(body.note, 400);
+  const referralCode = clip(body.referralCode, 24).toUpperCase();
   const lang: Lang = body.lang === 'en' || body.lang === 'zh-cn' ? body.lang : 'zh-hk';
 
   if (name.length < 2 || !hasAtLeastDigits(phone, 6)) {
@@ -75,6 +77,7 @@ export function buildOrder(body: {
       lines,
       sampleTotalHkd: lines.reduce((sum, line) => sum + line.samplePriceHkd * line.qty, 0),
       status: 'mock_unpaid' as const,
+      referralCode: referralCode || undefined,
     },
   };
 }

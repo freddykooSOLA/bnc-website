@@ -132,6 +132,26 @@ button:focus-visible,
   outline-offset: 2px;
 }
 
+a[href]:hover,
+button:not(:disabled):hover {
+  opacity: 0.82;
+}
+
+.bnc-login-chip:hover {
+  filter: brightness(1.08);
+  opacity: 1;
+}
+
+.bnc-search-go:hover,
+.bnc-hero-cta:hover {
+  background: #e07d0a;
+  opacity: 1;
+}
+
+.bnc-key:hover .bnc-key-label {
+  color: #b86308;
+}
+
 /* ===== App 殼（Canonical；BNC 品牌色） ===== */
 .bnc-topbar { background: #082a2c; }
 .bnc-login-chip {
