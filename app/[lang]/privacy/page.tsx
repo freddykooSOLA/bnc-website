@@ -48,7 +48,6 @@ const COPY: Record<
 export async function generateMetadata({ params }: { params: { lang: string } }): Promise<Metadata> {
   if (!isValidLang(params.lang)) return {};
   const lang = params.lang as Lang;
-  const copy = COPY[lang];
   return generatePageMetadata(
     lang,
     getConfig(),

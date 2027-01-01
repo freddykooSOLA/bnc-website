@@ -334,6 +334,6 @@ export function publicPriceLabel(lang: Lang) {
   return '報名後再計';
 }
 
-export function samplePriceLabel(lang: Lang, _hkd: number) {
+export function samplePriceLabel(lang: Lang) {
   return publicPriceLabel(lang);
 }
