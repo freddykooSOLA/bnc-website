@@ -11,7 +11,7 @@ export default async function AdminPage() {
   const session = await getSession();
 
   if (session.isLoggedIn) {
-    redirect('/admin/dashboard');
+    redirect('/admin/shop');
   }
 
   return <AdminLogin />;

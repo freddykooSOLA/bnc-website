@@ -4,11 +4,17 @@ import { searchRegistrations } from '@/lib/ledger';
 import {
   addDistributor,
   addReferralCode,
+  decidePending,
+  hideListed,
+  isListed,
+  openPending,
+  ordersCsv,
   readOpsDesk,
   recordPosSale,
+  requestList,
   setStock,
 } from '@/lib/ops-desk';
-import { publicShopProducts } from '@/lib/shop-catalog';
+import { SHOP_PRODUCTS } from '@/lib/shop-catalog';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,22 +23,39 @@ async function requireAdmin() {
   return session.isLoggedIn;
 }
 
-export async function GET() {
+function catalogRows() {
+  const desk = readOpsDesk();
+  return SHOP_PRODUCTS.map((product) => {
+    const stock = desk.stock.find((row) => row.slug === product.slug);
+    return {
+      slug: product.slug,
+      name: product.name['zh-hk'],
+      qty: stock?.qty ?? null,
+      listed: isListed(product.slug, product.listed === true),
+      hasPhoto: Boolean(product.image),
+      category: product.category,
+    };
+  });
+}
+
+export async function GET(request: Request) {
   if (!(await requireAdmin())) {
     return NextResponse.json({ error: 'unauthorized' }, { status: 401 });
+  }
+  const url = new URL(request.url);
+  if (url.searchParams.get('csv') === '1') {
+    return new NextResponse(ordersCsv(), {
+      headers: {
+        'Content-Type': 'text/csv;charset=utf-8',
+        'Content-Disposition': 'attachment; filename="bnc-orders.csv"',
+      },
+    });
   }
   try {
     const desk = readOpsDesk();
     const registrations = await searchRegistrations('');
-    const pending = registrations.filter((row) => !row.checkedInAt);
-    const products = publicShopProducts().map((product) => {
-      const stock = desk.stock.find((row) => row.slug === product.slug);
-      return {
-        slug: product.slug,
-        name: product.name['zh-hk'],
-        qty: stock?.qty ?? null,
-      };
-    });
+    const unpaid = registrations.filter((row) => !row.checkedInAt);
+    const products = catalogRows();
     const today = new Date();
     const y = today.getFullYear();
     const m = String(today.getMonth() + 1).padStart(2, '0');
@@ -43,8 +66,10 @@ export async function GET() {
       const key = `${local.getFullYear()}-${String(local.getMonth() + 1).padStart(2, '0')}-${String(local.getDate()).padStart(2, '0')}`;
       return key === todayKey;
     });
+    const lowStock = products.filter((row) => row.qty != null && row.qty <= 3).length;
     return NextResponse.json({
-      pending,
+      pending: unpaid,
+      queue: openPending(),
       sales: desk.sales,
       customers: desk.customers,
       products,
@@ -54,7 +79,8 @@ export async function GET() {
         todayCount: todaySales.length,
         totalCount: desk.sales.length,
         customerCount: desk.customers.length,
-        pendingCount: pending.length,
+        pendingCount: unpaid.length + openPending().length,
+        lowStock,
       },
     });
   } catch {
@@ -106,6 +132,22 @@ export async function POST(request: Request) {
       const result = addReferralCode(String(body.code || ''));
       if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
       return NextResponse.json({ referralCodes: result.referralCodes });
+    }
+    if (action === 'hide') {
+      const slug = String(body.slug || '');
+      if (!slug) return NextResponse.json({ error: 'missing' }, { status: 400 });
+      return NextResponse.json({ listed: hideListed(slug) });
+    }
+    if (action === 'askList') {
+      const slug = String(body.slug || '');
+      const name = String(body.name || '');
+      if (!slug) return NextResponse.json({ error: 'missing' }, { status: 400 });
+      return NextResponse.json(requestList(slug, name));
+    }
+    if (action === 'decide') {
+      const result = decidePending(String(body.id || ''), Boolean(body.approve));
+      if (!result.ok) return NextResponse.json({ error: result.error }, { status: 400 });
+      return NextResponse.json(result);
     }
     return NextResponse.json({ error: 'unknown_action' }, { status: 400 });
   } catch {

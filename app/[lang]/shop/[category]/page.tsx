@@ -10,10 +10,10 @@ import { SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
 import {
   getCategory,
   publicPriceLabel,
-  publicProductsInCategory,
   type ShopCategoryId,
   type ShopProduct,
 } from '@/lib/shop-catalog';
+import { livePublicProductsInCategory } from '@/lib/shop-listed';
 import type { Lang } from '@/types';
 
 export async function generateMetadata({
@@ -57,7 +57,7 @@ export default function CategoryPage({ params }: { params: { lang: string; categ
   if (!category) notFound();
   const lang: Lang = params.lang;
   const copy = SECTION_COPY[lang];
-  const products = publicProductsInCategory(category.id as ShopCategoryId);
+  const products = livePublicProductsInCategory(category.id as ShopCategoryId);
   if (products.length === 0) notFound();
 
   return (

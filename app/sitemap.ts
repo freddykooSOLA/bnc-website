@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { LANGUAGES } from '@/lib/i18n';
 import { listPublicEvents, SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
-import { publicShopCategories, publicShopProducts } from '@/lib/shop-catalog';
+import { livePublicShopCategories, livePublicShopProducts } from '@/lib/shop-listed';
 import { getConfig } from '@/lib/config';
 import { getCachedSeasonData } from '@/lib/scorelab-cache';
 import { listFeaturedCompetitions } from '@/lib/competitions';
@@ -25,8 +25,8 @@ const STATIC_PAGES = [
     ? [
         '/shop',
         '/shop/terms',
-        ...publicShopCategories().map((category) => `/shop/${category.id}`),
-        ...publicShopProducts().map((product) => `/shop/product/${product.slug}`),
+        ...livePublicShopCategories().map((category) => `/shop/${category.id}`),
+        ...livePublicShopProducts().map((product) => `/shop/product/${product.slug}`),
       ]
     : []),
   ...listPublicEvents().map((event) => `/events/${event.slug}`),

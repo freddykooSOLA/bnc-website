@@ -11,7 +11,7 @@ export async function POST(request: NextRequest) {
 
     if (!verifyPassword(password)) {
       return NextResponse.json(
-        { error: '密码错误' },
+        { error: '口令不正確' },
         { status: 401 }
       );
     }
@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ success: true });
   } catch {
     return NextResponse.json(
-      { error: '登录失败' },
+      { error: '登入失敗' },
       { status: 500 }
     );
   }

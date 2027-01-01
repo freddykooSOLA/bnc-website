@@ -7,12 +7,8 @@ import { isValidLang } from '@/lib/i18n';
 import { generatePageMetadata } from '@/lib/seo';
 import { SECTION_COPY } from '@/lib/section-copy';
 import { SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
-import {
-  publicPriceLabel,
-  publicShopCategories,
-  publicShopProducts,
-  type ShopProduct,
-} from '@/lib/shop-catalog';
+import { publicPriceLabel, type ShopProduct } from '@/lib/shop-catalog';
+import { livePublicShopCategories, livePublicShopProducts } from '@/lib/shop-listed';
 import type { Lang } from '@/types';
 
 export async function generateMetadata({ params }: { params: { lang: string } }): Promise<Metadata> {
@@ -120,8 +116,8 @@ export default function ShopPage({ params }: { params: { lang: string } }) {
   if (!SHOP_SECTION_PUBLIC) notFound();
   const lang: Lang = params.lang;
   const copy = SECTION_COPY[lang];
-  const categories = publicShopCategories();
-  const products = [...publicShopProducts()].sort(
+  const categories = livePublicShopCategories();
+  const products = [...livePublicShopProducts()].sort(
     (a, b) => Number(Boolean(b.image)) - Number(Boolean(a.image))
   );
 

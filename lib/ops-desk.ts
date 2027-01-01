@@ -31,12 +31,29 @@ export interface Distributor {
   code: string;
 }
 
+export interface ListedRow {
+  slug: string;
+  on: boolean;
+}
+
+export interface PendingItem {
+  id: string;
+  type: 'list' | 'hide';
+  slug: string;
+  name: string;
+  note: string;
+  status: 'open' | 'approved' | 'rejected';
+  createdAt: string;
+}
+
 export interface OpsDesk {
   sales: PosSale[];
   customers: CrmCustomer[];
   stock: StockRow[];
   distributors: Distributor[];
   referralCodes: string[];
+  listed: ListedRow[];
+  pending: PendingItem[];
 }
 
 function emptyDesk(): OpsDesk {
@@ -46,6 +63,8 @@ function emptyDesk(): OpsDesk {
     stock: [],
     distributors: [],
     referralCodes: ['BNC-TEAM'],
+    listed: [],
+    pending: [],
   };
 }
 
@@ -59,6 +78,8 @@ function normalize(raw: unknown): OpsDesk {
     referralCodes: Array.isArray(data.referralCodes) && data.referralCodes.length
       ? data.referralCodes
       : ['BNC-TEAM'],
+    listed: Array.isArray(data.listed) ? data.listed : [],
+    pending: Array.isArray(data.pending) ? data.pending : [],
   };
 }
 
@@ -157,4 +178,70 @@ export function addReferralCode(code: string) {
   if (!desk.referralCodes.includes(clean)) desk.referralCodes.push(clean);
   writeOpsDesk(desk);
   return { ok: true as const, referralCodes: desk.referralCodes };
+}
+
+export function listedOverride(slug: string): boolean | null {
+  const row = readOpsDesk().listed.find((item) => item.slug === slug);
+  return row ? row.on : null;
+}
+
+export function isListed(slug: string, catalogListed: boolean) {
+  const override = listedOverride(slug);
+  return override == null ? catalogListed : override;
+}
+
+function setListedFlag(desk: OpsDesk, slug: string, on: boolean) {
+  const row = desk.listed.find((item) => item.slug === slug);
+  if (row) row.on = on;
+  else desk.listed.push({ slug, on });
+}
+
+export function hideListed(slug: string) {
+  const desk = readOpsDesk();
+  setListedFlag(desk, slug, false);
+  writeOpsDesk(desk);
+  return desk.listed;
+}
+
+export function requestList(slug: string, name: string) {
+  const desk = readOpsDesk();
+  if (desk.pending.some((row) => row.status === 'open' && row.slug === slug && row.type === 'list')) {
+    return { ok: true as const, pending: desk.pending.filter((row) => row.status === 'open') };
+  }
+  desk.pending.unshift({
+    id: `PEND-${Date.now()}`,
+    type: 'list',
+    slug,
+    name,
+    note: '首次上架要人批。公開頁仍寫報名後再計。',
+    status: 'open',
+    createdAt: new Date().toISOString(),
+  });
+  writeOpsDesk(desk);
+  return { ok: true as const, pending: desk.pending.filter((row) => row.status === 'open') };
+}
+
+export function decidePending(id: string, approve: boolean) {
+  const desk = readOpsDesk();
+  const row = desk.pending.find((item) => item.id === id && item.status === 'open');
+  if (!row) return { ok: false as const, error: 'missing' };
+  row.status = approve ? 'approved' : 'rejected';
+  if (approve && row.type === 'list') setListedFlag(desk, row.slug, true);
+  writeOpsDesk(desk);
+  return { ok: true as const, pending: desk.pending.filter((item) => item.status === 'open') };
+}
+
+export function openPending() {
+  return readOpsDesk().pending.filter((row) => row.status === 'open');
+}
+
+export function ordersCsv() {
+  const desk = readOpsDesk();
+  const header = 'id,createdAt,productName,qty,customerName,phone,note';
+  const lines = desk.sales.map((sale) =>
+    [sale.id, sale.createdAt, sale.productName, sale.qty, sale.customerName, sale.phone, sale.note]
+      .map((cell) => `"${String(cell).replace(/"/g, '""')}"`)
+      .join(',')
+  );
+  return [header, ...lines].join('\n');
 }

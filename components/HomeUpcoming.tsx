@@ -2,7 +2,8 @@ import Link from "next/link";
 import type { LeagueEvent } from "@/lib/events-catalog";
 import { eventSlipClock, eventSlipStatus, upcomingPublishedEvents } from "@/lib/home-events";
 import { listFeaturedCompetitions, competitionDetailPath } from "@/lib/competitions";
-import { publicPriceLabel, publicShopProducts } from "@/lib/shop-catalog";
+import { publicPriceLabel } from "@/lib/shop-catalog";
+import { livePublicShopProducts } from "@/lib/shop-listed";
 import HomeFunctionGrid from "@/components/HomeFunctionGrid";
 import CatalogRail from "@/components/CatalogRail";
 import type { Lang } from "@/types";
@@ -113,7 +114,7 @@ export default async function HomeUpcoming({ lang, query = "" }: { lang: Lang; q
   const actionLabel = featured ? (featuredOpen ? copy.open : copy.closed) : copy.all;
 
   const competitions = listFeaturedCompetitions().slice(0, 8);
-  const products = publicShopProducts().slice(0, 8);
+  const products = livePublicShopProducts().slice(0, 8);
 
   return (
     <section className="mx-auto max-w-7xl px-3 pb-2 pt-3 sm:px-6">

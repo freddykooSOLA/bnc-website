@@ -8,6 +8,7 @@ import { generatePageMetadata } from '@/lib/seo';
 import { SECTION_COPY } from '@/lib/section-copy';
 import { SHOP_SECTION_PUBLIC } from '@/lib/public-catalog';
 import { getCategory, getProduct } from '@/lib/shop-catalog';
+import { liveProductListed } from '@/lib/shop-listed';
 import type { Lang } from '@/types';
 import AddToCartForm from '@/components/AddToCartForm';
 
@@ -18,7 +19,7 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   if (!isValidLang(params.lang)) return {};
   const product = getProduct(params.slug);
-  if (!product?.listed) return {};
+  if (!product || !liveProductListed(product.slug)) return {};
   return generatePageMetadata(params.lang, getConfig(), {
     title: product.name,
     description: product.summary,
@@ -29,7 +30,7 @@ export default function ProductPage({ params }: { params: { lang: string; slug: 
   if (!isValidLang(params.lang)) notFound();
   if (!SHOP_SECTION_PUBLIC) notFound();
   const product = getProduct(params.slug);
-  if (!product?.listed) notFound();
+  if (!product || !liveProductListed(product.slug)) notFound();
   const lang: Lang = params.lang;
   const copy = SECTION_COPY[lang];
   const category = getCategory(product.category);

@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 
-/** 管理后台登录表单 */
+/** 本機後台登入。口令只走伺服器核對，不寫進畫面。 */
 export default function AdminLogin() {
   const router = useRouter();
   const [password, setPassword] = useState('');
@@ -24,52 +24,54 @@ export default function AdminLogin() {
 
       if (!res.ok) {
         const data = await res.json();
-        throw new Error(data.error || '登录失败');
+        throw new Error(data.error || '口令不正確');
       }
 
-      router.push('/admin/dashboard');
+      router.push('/admin/shop');
       router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : '登录失败');
+      setError(err instanceof Error ? err.message : '口令不正確');
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4">
-      <div className="bg-white rounded-xl shadow-lg p-8 w-full max-w-md">
-        <div className="text-center mb-8">
-          <h1 className="text-2xl font-bold text-primary">BNC 管理后台</h1>
-          <p className="text-gray-500 text-sm mt-2">请输入管理员密码</p>
+    <div className="flex min-h-screen items-center justify-center bg-[#f0f4f4] px-4">
+      <div className="w-full max-w-md rounded-xl border border-[#d9e4e4] bg-white p-8">
+        <div className="mb-8 text-center">
+          <h1 className="text-2xl font-bold text-balance text-[#082a2c]">登入</h1>
+          <p className="mt-2 text-sm text-[#3e5254]">職員請先登入。</p>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
-              密码
+            <label htmlFor="password" className="mb-1 block text-sm font-medium text-[#082a2c]">
+              口令
             </label>
             <input
               id="password"
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange focus:border-orange outline-none"
-              placeholder="输入管理员密码"
+              className="input-field min-h-11"
+              autoComplete="current-password"
               required
             />
           </div>
 
-          {error && (
-            <p className="text-red-500 text-sm text-center">{error}</p>
-          )}
+          {error ? (
+            <p className="text-center text-sm text-[#082a2c]" role="status">
+              {error}
+            </p>
+          ) : null}
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full btn-primary justify-center disabled:opacity-50"
+            className="btn-primary w-full justify-center focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#082a2c] disabled:opacity-50"
           >
-            {loading ? '登录中...' : '登录'}
+            {loading ? '登入中…' : '登入'}
           </button>
         </form>
       </div>
