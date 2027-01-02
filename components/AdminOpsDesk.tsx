@@ -272,7 +272,7 @@ export default function AdminOpsDesk() {
   }
 
   const tabBtn =
-    'min-h-11 shrink-0 rounded-lg px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]';
+    'min-h-11 shrink-0 whitespace-nowrap rounded-lg px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f7931e]';
 
   return (
     <div className="min-h-screen bg-[#f0f4f4] pb-24">
@@ -295,7 +295,7 @@ export default function AdminOpsDesk() {
       </header>
       <div className="mx-auto max-w-5xl px-4 py-4">
         <nav
-          className="mb-4 flex gap-2 overflow-x-auto pb-1"
+          className="mb-4 flex flex-wrap gap-2 overflow-visible xl:flex-nowrap"
           aria-label="後台分頁"
           role="tablist"
         >
